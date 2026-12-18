@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, ChevronsLeft, Lock, Search, SearchX, ShieldCheck } from "lucide-react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUp, ChevronsLeft, Search, SearchX, ShieldCheck } from "lucide-react";
 import type { ApprovalRecord, BulwarkPolicy, DecisionRecord, TrustLabel } from "../types";
-import { ago, dayLabel, fullStamp, priorityOf } from "../utils/format";
+import { ago, dayLabel, fullStamp } from "../utils/format";
 import { Inspector } from "./Inspector";
-import { Meter, TrustTags, VerdictTag } from "./Tags";
+import { TrustTags, VerdictTag } from "./Tags";
 import type { ConnectionMode } from "./AppHeader";
 
 type VerdictFilter = "all" | "block" | "deny" | "require_approval" | "allow";
@@ -20,23 +20,23 @@ interface LedgerProps {
   onOpenLab: () => void;
 }
 
-const REASON_LABEL: Record<string, string> = {
-  CONTENT_CLEAN: "Clean",
-  CONTENT_FLAGGED: "Flagged",
-  CONTENT_BLOCKED_INJECTION: "Injection",
-  TOOL_ALLOWED: "Allowed",
-  TOOL_NOT_IN_ALLOWLIST: "Unlisted tool",
-  TOOL_EXPLICITLY_DENIED: "Blocked rule",
-  TOOL_ARG_CONSTRAINT_FAILED: "Invalid args",
-  SENSITIVE_TOOL_EXTERNAL_ONLY: "External only",
-  TOOL_REQUIRES_APPROVAL: "Needs review",
-  TOOL_APPROVED_BY_REVIEWER: "Approved",
-  TOOL_REJECTED_BY_REVIEWER: "Rejected",
-  POLICY_INVALID_FAIL_CLOSED: "Policy error"
+const REASON_DETAIL: Record<string, string> = {
+  CONTENT_CLEAN: "No injection patterns",
+  CONTENT_FLAGGED: "Suspicious pattern flagged",
+  CONTENT_BLOCKED_INJECTION: "Prompt injection detected",
+  TOOL_ALLOWED: "Matched allow rule",
+  TOOL_NOT_IN_ALLOWLIST: "Not in policy allowlist",
+  TOOL_EXPLICITLY_DENIED: "Explicitly denied by policy",
+  TOOL_ARG_CONSTRAINT_FAILED: "Argument constraint failed",
+  SENSITIVE_TOOL_EXTERNAL_ONLY: "Sensitive tool · external input only",
+  TOOL_REQUIRES_APPROVAL: "Awaiting reviewer sign-off",
+  TOOL_APPROVED_BY_REVIEWER: "Approved by reviewer",
+  TOOL_REJECTED_BY_REVIEWER: "Rejected by reviewer",
+  POLICY_INVALID_FAIL_CLOSED: "Policy load failed (fail-closed)"
 };
 
-function shortReason(code: string): string {
-  return REASON_LABEL[code] ?? code;
+function detailText(code: string): string {
+  return REASON_DETAIL[code] ?? code;
 }
 
 const FILTERS: Array<[VerdictFilter, string]> = [
@@ -174,12 +174,11 @@ export function Ledger(props: LedgerProps) {
 
   const colgroup = (
     <colgroup>
-      <col style={{ width: 44 }} />
-      <col style={{ width: 112 }} />
+      <col style={{ width: 108 }} />
       {wide && <col style={{ width: 168 }} />}
       <col />
       <col style={{ width: 168 }} />
-      <col style={{ width: 102 }} />
+      <col style={{ width: 96 }} />
     </colgroup>
   );
 
@@ -271,125 +270,90 @@ export function Ledger(props: LedgerProps) {
               </button>
             </div>
           ) : (
-            <>
-              {reviewRows.length > 0 && (
-                <>
-                  <h2 className="group-head">
-                    Needs review <span className="mono muted" style={{ fontWeight: 400 }}>{reviewRows.length}</span>
-                  </h2>
-                  <table className="tbl clickable" aria-label="Decisions needing review">
-                    {colgroup}
-                    <thead>
-                      <tr>
-                        <th scope="col"><span className="sr-only">Priority</span></th>
-                        <th scope="col">Verdict</th>
-                        {wide ? <th scope="col">Tool</th> : null}
-                        <th scope="col">{wide ? "Reason" : "Tool / reason"}</th>
-                        <th scope="col">Trust</th>
-                        <th scope="col" style={{ textAlign: "right" }}>Wait</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {reviewRows.map((d) => (
+            <table className="tbl clickable" aria-label="Decisions">
+              {colgroup}
+              <thead>
+                <tr>
+                  <th scope="col">Status</th>
+                  {wide ? <th scope="col">Tool</th> : null}
+                  <th scope="col">{wide ? "Detail" : "Tool & detail"}</th>
+                  <th scope="col">Trust</th>
+                  <th scope="col" style={{ textAlign: "right" }}>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reviewRows.length > 0 && (
+                  <tr className="tbl-group-row" aria-hidden="true">
+                    <td colSpan={wide ? 5 : 4}>
+                      Needs review <span className="mono muted" style={{ marginLeft: 4 }}>{reviewRows.length}</span>
+                    </td>
+                  </tr>
+                )}
+                {reviewRows.map((d) => (
+                  <tr key={d.id} {...rowProps(d)}>
+                    <td><VerdictTag verdict={d.verdict} /></td>
+                    {wide && <td className="mono ellipsis" style={{ color: "var(--ink)", fontWeight: 500 }}>{d.tool}</td>}
+                    <td title={`${d.reasonCode} · ${d.ruleId}`}>
+                      {!wide && <div className="mono ellipsis" style={{ fontWeight: 500, color: "var(--ink)" }}>{d.tool}</div>}
+                      <div className="ellipsis muted" style={{ fontSize: 12.5 }}>
+                        {detailText(d.reasonCode)}
+                      </div>
+                    </td>
+                    <td><TrustTags labels={d.trustLabels} /></td>
+                    <td style={{ textAlign: "right" }} title={fullStamp(d.at)}>
+                      <span className="mono" style={{ color: "var(--ochre)", fontSize: 12, fontWeight: 500 }}>{ago(d.at, now)}</span>
+                    </td>
+                  </tr>
+                ))}
+
+                {groups.map((g) => (
+                  <Fragment key={g.day}>
+                    <tr className="tbl-group-row" aria-hidden="true">
+                      <td colSpan={wide ? 5 : 4}>
+                        {dayLabel(g.rows[0].at)}
+                        <span className="muted" style={{ fontWeight: 400, marginLeft: 6 }}>
+                          {g.rows.length} {g.rows.length === 1 ? "decision" : "decisions"}
+                        </span>
+                      </td>
+                    </tr>
+                    {g.rows.map((d) => {
+                      const isNew = props.newIds.has(d.id);
+                      const nFind = d.findings?.length ?? 0;
+                      return (
                         <tr key={d.id} {...rowProps(d)}>
-                          <td><Meter level={3} /></td>
                           <td><VerdictTag verdict={d.verdict} /></td>
-                          {wide && <td className="mono ellipsis">{d.tool}</td>}
-                          <td title={d.reasonCode}>
-                            {!wide && <div className="mono ellipsis" style={{ fontWeight: 500 }}>{d.tool}</div>}
-                            <div className="ellipsis" style={{ fontWeight: wide ? 500 : 400, fontSize: wide ? 13 : 12, color: wide ? "var(--ink)" : "var(--muted)" }}>
-                              {shortReason(d.reasonCode)}
+                          {wide && <td className="mono ellipsis" style={{ color: "var(--ink)", fontWeight: 500 }}>{d.tool}</td>}
+                          <td title={`${d.reasonCode} · ${d.ruleId}`}>
+                            {!wide && <div className="mono ellipsis" style={{ fontWeight: 500, color: "var(--ink)" }}>{d.tool}</div>}
+                            <div className="ellipsis muted" style={{ fontSize: 12.5 }}>
+                              {detailText(d.reasonCode)}
+                              {nFind > 0 && (
+                                <span className="mono" style={{ fontSize: 11.5, marginLeft: 6 }}>
+                                  ({nFind} {nFind === 1 ? "match" : "matches"})
+                                </span>
+                              )}
                             </div>
                           </td>
                           <td><TrustTags labels={d.trustLabels} /></td>
                           <td style={{ textAlign: "right" }} title={fullStamp(d.at)}>
-                            <span className="mono" style={{ color: "var(--ochre)", fontWeight: 600 }}>{ago(d.at, now)}</span>
+                            {isNew ? (
+                              <span className="row" style={{ justifyContent: "flex-end", fontSize: 12, fontWeight: 500, gap: 5 }}>
+                                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--ochre)" }} aria-hidden="true" />
+                                {ago(d.at, now)}
+                              </span>
+                            ) : (
+                              <span className="mono muted" style={{ fontSize: 12 }}>{ago(d.at, now)} ago</span>
+                            )}
                           </td>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </>
-              )}
-
-              {groups.map((g, gi) => (
-                <div key={g.day}>
-                  <h2 className={`group-head ${reviewRows.length > 0 || gi > 0 ? "sep" : ""}`}>
-                    {dayLabel(g.rows[0].at)}
-                    <span className="muted" style={{ fontWeight: 400 }}>
-                      {g.rows.length} {g.rows.length === 1 ? "decision" : "decisions"}
-                    </span>
-                  </h2>
-                  <table className="tbl clickable" aria-label={`Decisions on ${dayLabel(g.rows[0].at)}`}>
-                    {colgroup}
-                    {reviewRows.length === 0 && gi === 0 && (
-                      <thead>
-                        <tr>
-                          <th scope="col"><span className="sr-only">Priority</span></th>
-                          <th scope="col">Verdict</th>
-                          {wide ? <th scope="col">Tool</th> : null}
-                          <th scope="col">{wide ? "Reason" : "Tool / reason"}</th>
-                          <th scope="col">Trust</th>
-                          <th scope="col" style={{ textAlign: "right" }}>Time</th>
-                        </tr>
-                      </thead>
-                    )}
-                    <tbody>
-                      {g.rows.map((d) => {
-                        const isNew = props.newIds.has(d.id);
-                        const nFind = d.findings?.length ?? 0;
-                        return (
-                          <tr key={d.id} {...rowProps(d)}>
-                            <td><Meter level={priorityOf(d, pendingIds)} /></td>
-                            <td><VerdictTag verdict={d.verdict} /></td>
-                            {wide && <td className="mono ellipsis">{d.tool}</td>}
-                            <td title={d.reasonCode}>
-                              {!wide && <div className="mono ellipsis" style={{ fontWeight: 500 }}>{d.tool}</div>}
-                              <div
-                                className="ellipsis"
-                                style={{
-                                  fontWeight: wide ? 500 : 400,
-                                  fontSize: wide ? 13 : 12,
-                                  color: d.verdict === "allow" || !wide ? "var(--ink-2)" : "var(--ink)"
-                                }}
-                              >
-                                {shortReason(d.reasonCode)}
-                                {nFind > 0 && (
-                                  <span className="muted" style={{ fontWeight: 400 }}>
-                                    {" "}· {nFind} {nFind === 1 ? "match" : "matches"}
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td><TrustTags labels={d.trustLabels} /></td>
-                            <td style={{ textAlign: "right" }} title={fullStamp(d.at)}>
-                              {isNew ? (
-                                <span className="row" style={{ justifyContent: "flex-end", fontSize: 12, fontWeight: 600, gap: 5 }}>
-                                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--sun)" }} aria-hidden="true" />
-                                  {ago(d.at, now)}
-                                </span>
-                              ) : (
-                                <span className="mono muted" style={{ fontSize: 12 }}>{ago(d.at, now)} ago</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ))}
-            </>
+                      );
+                    })}
+                  </Fragment>
+                ))}
+              </tbody>
+            </table>
           )}
 
-          <p className="legend">
-            <span>Priority</span>
-            <span className="row" style={{ gap: 6 }}><Meter level={3} decorative />needs review</span>
-            <span className="row" style={{ gap: 6 }}><Meter level={2} decorative />stopped</span>
-            <span className="row" style={{ gap: 6 }}><Meter level={1} decorative />passed</span>
-            <span className="spacer" />
-            <span className="row" style={{ gap: 6 }}><Lock size={12} aria-hidden="true" />Redacted</span>
-          </p>
         </section>
 
         {selected && drawerOpen && (
@@ -409,7 +373,6 @@ export function Ledger(props: LedgerProps) {
             <button className="btn btn-ghost btn-sm btn-icon" type="button" aria-label="Expand inspector" onClick={() => setDrawerOpen(true)}>
               <ChevronsLeft size={16} />
             </button>
-            <Meter level={priorityOf(selected, pendingIds)} decorative />
           </aside>
         )}
       </div>
