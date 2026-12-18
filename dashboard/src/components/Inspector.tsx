@@ -41,7 +41,7 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
   }
 
   return (
-    <aside aria-label="Decision inspector" className="panel drawer night">
+    <aside aria-label="Decision inspector" className="panel drawer">
       {/* Header: Linear / Vercel anchor bar */}
       <div className="insp-head">
         <div className="stack" style={{ gap: 4, minWidth: 0, flex: 1 }}>
