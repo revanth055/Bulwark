@@ -663,37 +663,46 @@ mark.swatch { display: inline-block; width: 12px; height: 12px; padding: 0; }
   border-bottom: 1px solid var(--line);
 }
 .insp-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  color: var(--ink-2);
   margin-bottom: 10px;
 }
-.kv-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.kv-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 5px 0;
+.attr-grid {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  row-gap: 8px;
+  column-gap: 12px;
+  align-items: start;
   font-size: 12px;
-  min-width: 0;
 }
-.kv-row dt {
+.attr-grid dt {
   color: var(--muted);
   font-size: 12px;
-  flex: none;
+  line-height: 1.5;
 }
-.kv-row dd {
+.attr-grid dd {
   color: var(--ink);
-  text-align: right;
-  min-width: 0;
   font-size: 12px;
+  line-height: 1.5;
+  min-width: 0;
+  text-align: left;
+}
+.insp-section:last-child {
+  border-bottom: 0;
+}
+.finding-snippet {
+  margin: 2px 0 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--crimson);
+  border-radius: 0 6px 6px 0;
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 .insp-trace {
   display: flex;

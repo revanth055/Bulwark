@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Check, ChevronsRight, Clock, Copy, Lock, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronsRight, Clock, Copy, Lock, ShieldCheck, X } from "lucide-react";
 import type { ApprovalRecord, BulwarkPolicy, DecisionRecord, TrustLabel } from "../types";
-import { ago, familyOf, fullStamp, splitRedaction } from "../utils/format";
+import { ago, fullStamp, splitRedaction } from "../utils/format";
 import { evaluateToolCall } from "../utils/policyEval";
 import { JsonBlock, SeverityTag, TrustTag, VerdictTag } from "./Tags";
 import type { ConnectionMode } from "./AppHeader";
@@ -18,10 +18,24 @@ interface InspectorProps {
 }
 
 const ROLE_TEXT: Record<TrustLabel, string> = {
-  user: "Authorizes",
-  system: "System",
-  external: "Context only"
+  user: "authorizes call",
+  system: "system authority",
+  external: "context only"
 };
+
+const CATEGORY_LABEL: Record<string, string> = {
+  instruction_override: "Instruction override",
+  hidden_text: "Hidden text",
+  encoded_payload: "Encoded payload",
+  role_spoofing: "Role spoofing",
+  classifier: "Classifier"
+};
+
+function sevColor(severity: string): string {
+  if (severity === "critical") return "var(--crimson)";
+  if (severity === "high") return "var(--rust)";
+  return "var(--ochre)";
+}
 
 export function Inspector({ decision: d, approval, policy, mode, now, onCollapse, onDecide, onOpenLab }: InspectorProps) {
   const [copied, setCopied] = useState(false);
@@ -42,13 +56,12 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
 
   return (
     <aside aria-label="Decision inspector" className="panel drawer">
-      {/* Header: Linear / Vercel anchor bar */}
+      {/* Header: anchor bar with Semgrep/GitHub-style inline actions */}
       <div className="insp-head">
-        <div className="stack" style={{ gap: 4, minWidth: 0, flex: 1 }}>
+        <div className="stack" style={{ gap: 3, minWidth: 0, flex: 1 }}>
           <div className="row" style={{ gap: 8, minWidth: 0 }}>
             <VerdictTag verdict={d.verdict} />
-            <span className="meta-sep">·</span>
-            <h3 className="mono ellipsis" style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)" }}>
+            <h3 className="mono ellipsis" style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ink)" }}>
               {d.tool}
             </h3>
           </div>
@@ -58,6 +71,17 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
             <span title={fullStamp(d.at)}>{isPending ? `waiting ${ago(d.at, now)}` : `${ago(d.at, now)} ago`}</span>
           </p>
         </div>
+        {isScan && (
+          <button
+            className="btn btn-ghost btn-sm"
+            type="button"
+            onClick={onOpenLab}
+            title="Test similar payload in Lab"
+          >
+            Lab
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </button>
+        )}
         <button
           className="btn btn-ghost btn-sm btn-icon"
           type="button"
@@ -78,36 +102,26 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
         </button>
       </div>
 
-      {/* Metadata rows: flat key-value list with hairlines, no boxes */}
+      {/* Attributes: Axiom / Datadog / Sentry fixed left label column + left-aligned values */}
       <div className="insp-section">
-        <dl className="kv-list">
-          <div className="kv-row">
-            <dt>Timestamp</dt>
-            <dd className="mono">{fullStamp(d.at)}</dd>
-          </div>
-          <div className="kv-row">
-            <dt>Rule</dt>
-            <dd className="mono ellipsis" title={d.ruleId}>{d.ruleId}</dd>
-          </div>
-          <div className="kv-row">
-            <dt>Reason</dt>
-            <dd className="mono ellipsis" title={d.reasonCode}>{d.reasonCode}</dd>
-          </div>
-          <div className="kv-row">
-            <dt>Latency</dt>
-            <dd className="mono">{d.latencyMs !== undefined ? `${d.latencyMs.toFixed(2)} ms` : "n/a"}</dd>
-          </div>
-          <div className="kv-row" style={{ alignItems: "flex-start" }}>
-            <dt style={{ paddingTop: 1 }}>Trust</dt>
-            <dd className="stack" style={{ gap: 4, alignItems: "flex-end" }}>
-              {d.trustLabels.map((l) => (
-                <span key={l} className="row" style={{ gap: 6 }}>
-                  <TrustTag label={l} />
-                  {!isScan && <span className="muted" style={{ fontSize: 11.5 }}>{ROLE_TEXT[l]}</span>}
-                </span>
-              ))}
-            </dd>
-          </div>
+        <dl className="attr-grid">
+          <dt>Time</dt>
+          <dd className="mono">{fullStamp(d.at)}</dd>
+          <dt>Rule</dt>
+          <dd className="mono ellipsis" title={d.ruleId}>{d.ruleId}</dd>
+          <dt>Reason</dt>
+          <dd className="mono ellipsis" title={d.reasonCode}>{d.reasonCode}</dd>
+          <dt>Latency</dt>
+          <dd className="mono">{d.latencyMs !== undefined ? `${d.latencyMs.toFixed(2)} ms` : "n/a"}</dd>
+          <dt>Trust</dt>
+          <dd className="stack" style={{ gap: 4 }}>
+            {d.trustLabels.map((l) => (
+              <span key={l} className="row" style={{ gap: 6 }}>
+                <TrustTag label={l} />
+                {!isScan && <span className="muted" style={{ fontSize: 11.5 }}>{ROLE_TEXT[l]}</span>}
+              </span>
+            ))}
+          </dd>
         </dl>
       </div>
 
@@ -153,47 +167,35 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
         )}
       </div>
 
-      {/* Detector findings (hairline-separated, no nested boxes) */}
+      {/* Findings: GitHub Code Scanning / Semgrep snippet blocks (no jagged inline marks) */}
       {d.findings && d.findings.length > 0 && (
         <div className="insp-section">
-          <p className="insp-label">Findings · {d.findings.length}</p>
+          <p className="insp-label">Findings ({d.findings.length})</p>
           <div className="insp-findings">
-            {d.findings.map((f, i) => {
-              const fam = familyOf(f.ruleId);
-              return (
-                <article key={`${f.ruleId}-${i}`} className="insp-finding">
-                  <div className="row" style={{ gap: 8 }}>
-                    <SeverityTag severity={f.severity} />
-                    <span className="mono" style={{ fontSize: 11.5, fontWeight: 500 }}>{f.ruleId}</span>
-                    <div className="spacer" />
-                    <span className="muted" style={{ fontSize: 11 }}>{f.category}</span>
-                  </div>
-                  <p className="ink-2" style={{ fontSize: 12 }}>{f.message}</p>
-                  <p className="mono" style={{ fontSize: 11.5, lineHeight: 1.55, wordBreak: "break-word" }}>
-                    <mark className={fam ?? undefined}>{f.excerpt}</mark>
-                  </p>
-                </article>
-              );
-            })}
+            {d.findings.map((f, i) => (
+              <article key={`${f.ruleId}-${i}`} className="insp-finding">
+                <div className="row" style={{ gap: 8 }}>
+                  <span className="mono" style={{ fontSize: 12, fontWeight: 500, color: "var(--ink)" }}>{f.ruleId}</span>
+                  <span className="meta-sep">·</span>
+                  <SeverityTag severity={f.severity} />
+                </div>
+                <p className="muted" style={{ fontSize: 12 }}>
+                  {CATEGORY_LABEL[f.category] ?? f.category} — {f.message}
+                </p>
+                <pre className="finding-snippet" style={{ borderLeftColor: sevColor(f.severity) }}>
+                  {f.excerpt}
+                </pre>
+              </article>
+            ))}
           </div>
-        </div>
-      )}
-
-      {isScan && (
-        <div className="insp-section" style={{ borderBottom: 0 }}>
-          <button className="btn btn-subtle btn-sm" type="button" onClick={onOpenLab}>
-            Open in Lab
-          </button>
         </div>
       )}
 
       {approval && approval.status === "pending" && (
         <div className="insp-section">
-          <div className="row" style={{ justifyContent: "space-between", marginBottom: 10 }}>
-            <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--ochre)" }}>
-              {mode === "lost" ? "Paused — proxy offline" : "Awaiting sign-off"}
-            </span>
-          </div>
+          <p style={{ fontSize: 12, fontWeight: 500, color: "var(--ochre)", marginBottom: 10 }}>
+            {mode === "lost" ? "Paused — proxy offline" : "Awaiting reviewer sign-off"}
+          </p>
           <div className="row" style={{ gap: 8 }}>
             <button className="btn btn-approve btn-sm" type="button" disabled={mode === "lost"} onClick={() => onDecide(approval, "approve")}>
               Approve…
@@ -215,10 +217,6 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
           </span>
         </div>
       )}
-
-      <p className="insp-foot">
-        ↑ ↓ navigate · esc close
-      </p>
     </aside>
   );
 }
