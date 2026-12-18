@@ -1,0 +1,64 @@
+{
+  "version": "1.0",
+  "defaultAction": "deny",
+  "tools": {
+    "read_docs": {
+      "action": "allow",
+      "sensitive": false,
+      "arguments": {
+        "path": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_./-]+$",
+          "maxLength": 200
+        }
+      }
+    },
+    "search_tickets": {
+      "action": "allow",
+      "sensitive": false,
+      "arguments": {
+        "query": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "send_email": {
+      "action": "require_approval",
+      "sensitive": true,
+      "arguments": {
+        "to": {
+          "type": "string",
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "update_database": {
+      "action": "require_approval",
+      "sensitive": true,
+      "arguments": {
+        "table": {
+          "type": "string",
+          "enum": ["customers", "invoices", "tickets"]
+        },
+        "recordId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        }
+      }
+    },
+    "delete_record": {
+      "action": "deny",
+      "sensitive": true
+    }
+  }
+}

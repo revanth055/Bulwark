@@ -1,0 +1,59 @@
+node_modules/
+dist/
+dashboard/node_modules/
+dashboard/dist/
+*.log
+.env
+.bulwark-decisions.jsonl
+
+# Archives (design exports, MVP bundles)
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# Secrets and credentials
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*.gpg
+secrets/
+secrets.*
+credentials.json
+service-account*.json
+.npmrc
+.netrc
+.htpasswd
+
+# Local databases and decision logs (may hold captured content)
+*.sqlite
+*.sqlite3
+*.db
+*.jsonl
+!corpus/*.jsonl
+
+# Deploy / tool state
+.vercel/
+.claude/
+
+# Local scratch output
+vite_out.txt
+vite_err.txt
+*.tsbuildinfo
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

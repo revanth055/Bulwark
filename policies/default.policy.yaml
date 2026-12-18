@@ -1,0 +1,24 @@
+version: "1.0"
+defaultAction: deny
+tools:
+  read_docs:
+    action: allow
+    sensitive: false
+    arguments:
+      path:
+        type: string
+        pattern: "^[a-zA-Z0-9_./-]+$"
+        maxLength: 200
+  send_email:
+    action: require_approval
+    sensitive: true
+    arguments:
+      to:
+        type: string
+        pattern: "^[^@\s]+@[^@\s]+\.[^@\s]+$"
+      subject:
+        type: string
+        maxLength: 180
+  delete_record:
+    action: deny
+    sensitive: true
