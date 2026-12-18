@@ -1,17 +1,16 @@
-import { CircleAlert, Clock, Info, Moon, ShieldCheck, ShieldX, Sun, Timer, WifiOff } from "lucide-react";
+import { CircleAlert, Moon, Sun, WifiOff } from "lucide-react";
 import type { ApprovalRecord, DecisionRecord } from "../types";
-import { nowLine } from "../utils/format";
 import { BrandMark } from "./Tags";
 
 export type TabId = "ledger" | "approvals" | "policy" | "lab" | "eval";
 export type ConnectionMode = "loading" | "live" | "demo" | "lost";
 
 const TABS: Array<{ id: TabId; label: string; title: string }> = [
-  { id: "ledger", label: "Decision Ledger", title: "Decision Ledger" },
-  { id: "approvals", label: "Approvals", title: "Approval Queue" },
-  { id: "policy", label: "Policy", title: "Policy Matrix" },
-  { id: "lab", label: "Firewall Lab", title: "Firewall Lab" },
-  { id: "eval", label: "Eval Harness", title: "Eval Harness" }
+  { id: "ledger", label: "Ledger", title: "Ledger" },
+  { id: "approvals", label: "Approvals", title: "Approvals" },
+  { id: "policy", label: "Policy", title: "Policy" },
+  { id: "lab", label: "Lab", title: "Lab" },
+  { id: "eval", label: "Eval", title: "Eval" }
 ];
 
 export const SETUP_URL = "https://github.com/revanth055/Bulwark#run-the-http-proxy--security-dashboard";
@@ -41,18 +40,21 @@ export function AppHeader(props: AppHeaderProps) {
   const allowed = decisions.filter((d) => d.verdict === "allow").length;
   const title = TABS.find((t) => t.id === tab)?.title ?? "";
 
-  const bars = [
-    { key: "Blocked", n: blocked, style: { background: "var(--primary)", color: "var(--primary-ink)" }, cls: "" },
-    { key: "Denied", n: denied, style: { border: "1px solid var(--line-2)" }, cls: "hatch" },
-    { key: "Sent for review", n: review, style: { background: "var(--sun)", color: "var(--sun-ink)", fontWeight: 600 }, cls: "" },
-    { key: "Allowed", n: allowed, style: { border: "1.5px solid var(--ink-2)" }, cls: "glass" }
-  ].filter((b) => b.n > 0);
+  const segments = [
+    { key: "blocked", label: "blocked", n: blocked, color: "var(--crimson)" },
+    { key: "denied", label: "denied", n: denied, color: "var(--rust)" },
+    { key: "review", label: "in review", n: review, color: "var(--ochre)" },
+    { key: "allowed", label: "allowed", n: allowed, color: "var(--pine)" }
+  ].filter((s) => s.n > 0);
+
+  const dateShort = now.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const timeShort = now.toISOString().slice(11, 16);
 
   return (
     <div className="app-header">
       <header className="topline">
-        <button type="button" className="brand" onClick={() => onTab("ledger")} aria-label="Bulwark, go to Decision Ledger">
-          <BrandMark />
+        <button type="button" className="brand" onClick={() => onTab("ledger")} aria-label="Bulwark, go to Ledger">
+          <BrandMark size={24} />
           <span className="brand-word">BULWARK</span>
         </button>
 
@@ -67,7 +69,7 @@ export function AppHeader(props: AppHeaderProps) {
               >
                 {t.label}
                 {t.id === "approvals" && pending > 0 && (
-                  <span className="count" aria-label={`${pending} waiting`}>
+                  <span className="nav-count" aria-label={`${pending} waiting`}>
                     {pending}
                   </span>
                 )}
@@ -76,62 +78,52 @@ export function AppHeader(props: AppHeaderProps) {
           </nav>
         </div>
 
-        <div className="row" style={{ justifyContent: "flex-end" }}>
-          <span className="chip hide-sm" title="Default action when no rule matches">
-            <ShieldCheck size={16} strokeWidth={1.6} aria-hidden="true" />
-            Policy v{props.policyVersion} · fail-closed
-          </span>
+        <div className="row" style={{ justifyContent: "flex-end", gap: 10 }}>
           {mode === "live" && (
-            <span className="chip" aria-label="Connection: proxy live">
+            <span className="status-quiet" title={`Policy v${props.policyVersion} · fail-closed`}>
               <span className="live" aria-hidden="true" />
-              Proxy live
+              Live
             </span>
           )}
           {mode === "demo" && (
-            <span className="chip sun" aria-label="Connection: standalone preview, sample data">
-              <Info size={16} strokeWidth={1.8} aria-hidden="true" />
-              Standalone preview
-            </span>
+            <a
+              className="status-quiet"
+              href={SETUP_URL}
+              target="_blank"
+              rel="noreferrer"
+              title="Proxy offline — showing sample data. Click for setup guide."
+            >
+              <span className="status-dot" style={{ background: "var(--ochre)" }} aria-hidden="true" />
+              Sample data
+            </a>
           )}
           {mode === "lost" && (
-            <span className="chip lost" aria-label="Connection: proxy disconnected">
-              <WifiOff size={16} strokeWidth={1.8} aria-hidden="true" />
-              Disconnected
+            <span className="status-quiet" style={{ color: "var(--crimson)" }}>
+              <WifiOff size={13} strokeWidth={1.75} aria-hidden="true" />
+              Offline
             </span>
           )}
-          {mode === "loading" && <span className="chip muted">Connecting…</span>}
+          {mode === "loading" && <span className="status-quiet muted">Connecting…</span>}
           <button
             type="button"
-            className="btn btn-ghost btn-icon"
+            className="btn btn-ghost btn-icon btn-sm"
             onClick={props.onToggleTheme}
             aria-label={props.dark ? "Switch to light theme" : "Switch to dark theme"}
             title={props.dark ? "Light theme" : "Dark theme"}
           >
-            {props.dark ? <Sun size={18} strokeWidth={1.6} /> : <Moon size={18} strokeWidth={1.6} />}
+            {props.dark ? <Sun size={15} strokeWidth={1.6} /> : <Moon size={15} strokeWidth={1.6} />}
           </button>
         </div>
       </header>
 
-      {mode === "demo" && (
-        <div role="status" className="banner sun">
-          <Info size={18} strokeWidth={1.8} aria-hidden="true" />
-          <p style={{ fontWeight: 600 }}>Sample data</p>
-          <p>Proxy offline — showing mock store.</p>
-          <div className="spacer" />
-          <a className="btn btn-primary btn-sm" href={SETUP_URL} target="_blank" rel="noreferrer">
-            Setup guide
-          </a>
-        </div>
-      )}
       {mode === "lost" && (
         <div role="alert" className="banner lost">
-          <CircleAlert size={18} strokeWidth={1.8} color="var(--crimson)" aria-hidden="true" />
-          <p style={{ fontWeight: 600, color: "var(--crimson)" }}>
-            Proxy lost{props.lostAt ? ` · ${props.lostAt.slice(11, 19)} UTC` : ""}
+          <CircleAlert size={16} strokeWidth={1.75} color="var(--crimson)" aria-hidden="true" />
+          <p style={{ fontWeight: 500, color: "var(--crimson)" }}>
+            Proxy disconnected{props.lostAt ? ` · ${props.lostAt.slice(11, 19)} UTC` : ""}
           </p>
-          <p className="ink-2">Approvals paused. Showing last snapshot.</p>
+          <p className="muted">Approvals paused. Retrying…</p>
           <div className="spacer" />
-          <span className="mono ink-2">Retrying…</span>
           <button className="btn btn-subtle btn-sm" type="button" onClick={props.onRetry}>
             Retry
           </button>
@@ -140,72 +132,53 @@ export function AppHeader(props: AppHeaderProps) {
 
       <section aria-label="Session summary" className="summary">
         <div className="summary-left">
-          <div className="row wrap" style={{ alignItems: "baseline", gap: 16 }}>
-            <h1 className="display" style={{ fontSize: 52 }}>
-              {title}
-            </h1>
-            <p className="muted">{nowLine(now)}</p>
+          <div className="row wrap" style={{ alignItems: "baseline", gap: 12 }}>
+            <h1 className="page-title">{title}</h1>
+            <p className="muted" style={{ fontSize: 12 }}>
+              {dateShort} · {timeShort} UTC
+            </p>
           </div>
-          {bars.length > 0 && (
-            <div
-              className="bars"
-              role="img"
-              aria-label={`${decisions.length} decisions: ${blocked} blocked, ${denied} denied, ${review} sent for review, ${allowed} allowed`}
-            >
-              {bars.map((b) => (
-                <div key={b.key} style={{ flex: b.n }}>
-                  <span className="label ellipsis">{b.key}</span>
-                  <span className={`bar ${b.cls}`} style={b.style}>
-                    {b.n}
+          {segments.length > 0 && (
+            <div className="dist-wrap">
+              <div
+                className="dist-bar"
+                role="img"
+                aria-label={`${decisions.length} decisions: ${blocked} blocked, ${denied} denied, ${review} in review, ${allowed} allowed`}
+              >
+                {segments.map((s) => (
+                  <span key={s.key} style={{ flex: s.n, background: s.color }} />
+                ))}
+              </div>
+              <div className="dist-legend">
+                {segments.map((s) => (
+                  <span key={s.key} className="dist-item">
+                    <span className="status-dot" style={{ background: s.color }} aria-hidden="true" />
+                    <span className="mono">{s.n}</span> {s.label}
                   </span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </div>
+
         <div className="figures">
           <div className="figure">
-            <p className="display" style={{ fontSize: 60 }}>
-              {blocked + denied}
-            </p>
-            <p className="figure-cap">
-              <span className="figure-ico">
-                <ShieldX size={13} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              Stopped
-            </p>
+            <p className="fig-num">{blocked + denied}</p>
+            <p className="fig-label">Stopped</p>
           </div>
           <div className="figure">
-            <p className="display" style={{ fontSize: 60 }}>
-              {pending}
-            </p>
-            <p className="figure-cap">
-              <span className="figure-ico sun">
-                <Clock size={13} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              Awaiting review
-            </p>
+            <p className="fig-num" style={{ color: pending > 0 ? "var(--ochre)" : undefined }}>{pending}</p>
+            <p className="fig-label">Pending</p>
           </div>
           <div className="figure">
-            <p className="display" style={{ fontSize: 60 }}>
+            <p className="fig-num">
               {props.evalP95Ms.toFixed(2)}
-              <span style={{ fontSize: 20, letterSpacing: 0, color: "var(--muted)" }}> ms</span>
+              <span className="fig-unit">ms</span>
             </p>
-            <p className="figure-cap">
-              <span className="figure-ico">
-                <Timer size={13} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              Scan p95 · corpus {props.corpusVersion}
-            </p>
+            <p className="fig-label">p95 scan</p>
           </div>
         </div>
       </section>
-      <p className="row" style={{ justifyContent: "flex-end", fontSize: 12 }}>
-        <a href="#limits" className="row muted" style={{ gap: 5 }}>
-          <Info size={13} strokeWidth={1.8} aria-hidden="true" />
-          What Bulwark doesn&apos;t cover
-        </a>
-      </p>
     </div>
   );
 }
