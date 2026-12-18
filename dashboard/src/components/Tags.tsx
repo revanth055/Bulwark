@@ -1,24 +1,34 @@
 import type { TrustLabel } from "../types";
 import { TRUST_TONE, VERDICT_TONE } from "../utils/format";
 
+const VERDICT_LABEL: Record<string, string> = {
+  require_approval: "review",
+  block: "block",
+  deny: "deny",
+  allow: "allow",
+  flag: "flag",
+  approved: "approved",
+  rejected: "rejected"
+};
+
 export function VerdictTag({ verdict }: { verdict: string }) {
   return (
-    <span className={`tag ${VERDICT_TONE[verdict] ?? ""}`}>
+    <span className={`tag ${VERDICT_TONE[verdict] ?? ""}`} title={verdict}>
       <span className="dot" aria-hidden="true" />
-      {verdict}
+      {VERDICT_LABEL[verdict] ?? verdict}
     </span>
   );
 }
 
-export function TrustTag({ label }: { label: TrustLabel }) {
-  return <span className={`tag ${TRUST_TONE[label]}`}>{label}</span>;
+export function TrustTag({ label, compact }: { label: TrustLabel; compact?: boolean }) {
+  return <span className={`tag ${compact ? "tag-sm " : ""}${TRUST_TONE[label]}`}>{label}</span>;
 }
 
 export function TrustTags({ labels }: { labels: TrustLabel[] }) {
   return (
-    <div className="row wrap" style={{ gap: 4 }}>
+    <div className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
       {labels.map((l) => (
-        <TrustTag key={l} label={l} />
+        <TrustTag key={l} label={l} compact />
       ))}
     </div>
   );

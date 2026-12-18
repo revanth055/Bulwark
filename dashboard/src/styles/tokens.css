@@ -435,7 +435,7 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; table-lay
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tbl tbody th { color: var(--ink); font-weight: 500; white-space: normal; border-bottom: 1px solid var(--line); }
-.tbl td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow: hidden; }
+.tbl td { padding: 14px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow: hidden; }
 .tbl td .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .tbl tbody tr:last-child td, .tbl tbody tr:last-child th { border-bottom: 0; }
 .tbl.clickable tbody tr { cursor: pointer; }

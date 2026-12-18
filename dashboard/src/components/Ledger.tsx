@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, ChevronsLeft, Lock, Search, SearchX, ShieldCheck } from "lucide-react";
 import type { ApprovalRecord, BulwarkPolicy, DecisionRecord, TrustLabel } from "../types";
-import { ago, dayLabel, priorityOf, splitRedaction, timeOf } from "../utils/format";
+import { ago, dayLabel, fullStamp, priorityOf } from "../utils/format";
 import { Inspector } from "./Inspector";
 import { Meter, TrustTags, VerdictTag } from "./Tags";
 import type { ConnectionMode } from "./AppHeader";
@@ -18,6 +18,25 @@ interface LedgerProps {
   onClearNew: () => void;
   onDecide: (approval: ApprovalRecord, kind: "approve" | "reject") => void;
   onOpenLab: () => void;
+}
+
+const REASON_LABEL: Record<string, string> = {
+  CONTENT_CLEAN: "Clean",
+  CONTENT_FLAGGED: "Flagged",
+  CONTENT_BLOCKED_INJECTION: "Injection",
+  TOOL_ALLOWED: "Allowed",
+  TOOL_NOT_IN_ALLOWLIST: "Unlisted tool",
+  TOOL_EXPLICITLY_DENIED: "Blocked rule",
+  TOOL_ARG_CONSTRAINT_FAILED: "Invalid args",
+  SENSITIVE_TOOL_EXTERNAL_ONLY: "External only",
+  TOOL_REQUIRES_APPROVAL: "Needs review",
+  TOOL_APPROVED_BY_REVIEWER: "Approved",
+  TOOL_REJECTED_BY_REVIEWER: "Rejected",
+  POLICY_INVALID_FAIL_CLOSED: "Policy error"
+};
+
+function shortReason(code: string): string {
+  return REASON_LABEL[code] ?? code;
 }
 
 const FILTERS: Array<[VerdictFilter, string]> = [
@@ -155,13 +174,12 @@ export function Ledger(props: LedgerProps) {
 
   const colgroup = (
     <colgroup>
-      <col style={{ width: 52 }} />
-      <col style={{ width: 96 }} />
-      <col style={{ width: 150 }} />
-      {wide && <col style={{ width: "16%" }} />}
-      <col />
+      <col style={{ width: 44 }} />
       <col style={{ width: 112 }} />
-      {wide && <col style={{ width: "18%" }} />}
+      {wide && <col style={{ width: 168 }} />}
+      <col />
+      <col style={{ width: 168 }} />
+      <col style={{ width: 102 }} />
     </colgroup>
   );
 
@@ -263,35 +281,30 @@ export function Ledger(props: LedgerProps) {
                     {colgroup}
                     <thead>
                       <tr>
-                        <th scope="col"><span className="hide-sm">Priority</span></th>
-                        <th scope="col">Time</th>
+                        <th scope="col"><span className="sr-only">Priority</span></th>
                         <th scope="col">Verdict</th>
                         {wide ? <th scope="col">Tool</th> : null}
                         <th scope="col">{wide ? "Reason" : "Tool / reason"}</th>
                         <th scope="col">Trust</th>
-                        {wide && <th scope="col">Wait</th>}
+                        <th scope="col" style={{ textAlign: "right" }}>Wait</th>
                       </tr>
                     </thead>
                     <tbody>
                       {reviewRows.map((d) => (
                         <tr key={d.id} {...rowProps(d)}>
                           <td><Meter level={3} /></td>
-                          <td>
-                            <div className="mono">{timeOf(d.at)}</div>
-                            <div className="cell-sub">{ago(d.at, now)} ago</div>
-                          </td>
                           <td><VerdictTag verdict={d.verdict} /></td>
                           {wide && <td className="mono ellipsis">{d.tool}</td>}
-                          <td>
-                            {!wide && <div className="mono ellipsis" style={{ fontWeight: 600 }}>{d.tool}</div>}
-                            <div className="mono ellipsis" style={{ fontWeight: wide ? 600 : 400, fontSize: wide ? 12 : 11 }}>{d.reasonCode}</div>
+                          <td title={d.reasonCode}>
+                            {!wide && <div className="mono ellipsis" style={{ fontWeight: 500 }}>{d.tool}</div>}
+                            <div className="ellipsis" style={{ fontWeight: wide ? 500 : 400, fontSize: wide ? 13 : 12, color: wide ? "var(--ink)" : "var(--muted)" }}>
+                              {shortReason(d.reasonCode)}
+                            </div>
                           </td>
                           <td><TrustTags labels={d.trustLabels} /></td>
-                          {wide && (
-                            <td>
-                              <span className="mono" style={{ color: "var(--ochre)", fontWeight: 600 }}>{ago(d.at, now)}</span>
-                            </td>
-                          )}
+                          <td style={{ textAlign: "right" }} title={fullStamp(d.at)}>
+                            <span className="mono" style={{ color: "var(--ochre)", fontWeight: 600 }}>{ago(d.at, now)}</span>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -312,61 +325,53 @@ export function Ledger(props: LedgerProps) {
                     {reviewRows.length === 0 && gi === 0 && (
                       <thead>
                         <tr>
-                          <th scope="col"><span className="hide-sm">Priority</span></th>
-                          <th scope="col">Time</th>
+                          <th scope="col"><span className="sr-only">Priority</span></th>
                           <th scope="col">Verdict</th>
                           {wide ? <th scope="col">Tool</th> : null}
                           <th scope="col">{wide ? "Reason" : "Tool / reason"}</th>
                           <th scope="col">Trust</th>
-                          {wide && <th scope="col">Excerpt</th>}
+                          <th scope="col" style={{ textAlign: "right" }}>Time</th>
                         </tr>
                       </thead>
                     )}
                     <tbody>
                       {g.rows.map((d) => {
-                        const { visible, note } = splitRedaction(d.redactedExcerpt);
                         const isNew = props.newIds.has(d.id);
                         const nFind = d.findings?.length ?? 0;
-                        const topSev = d.findings?.some((f) => f.severity === "critical") ? "critical" : d.findings?.[0]?.severity;
                         return (
                           <tr key={d.id} {...rowProps(d)}>
                             <td><Meter level={priorityOf(d, pendingIds)} /></td>
-                            <td>
-                              <div className="mono">{timeOf(d.at)}</div>
-                              {isNew ? (
-                                <div className="row" style={{ fontSize: 12, fontWeight: 600, gap: 5 }}>
-                                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--sun)" }} aria-hidden="true" />
-                                  New · {ago(d.at, now)}
-                                </div>
-                              ) : (
-                                <div className="cell-sub">{ago(d.at, now)} ago</div>
-                              )}
-                            </td>
                             <td><VerdictTag verdict={d.verdict} /></td>
                             {wide && <td className="mono ellipsis">{d.tool}</td>}
-                            <td>
-                              {!wide && <div className="mono ellipsis" style={{ fontWeight: 600 }}>{d.tool}</div>}
+                            <td title={d.reasonCode}>
+                              {!wide && <div className="mono ellipsis" style={{ fontWeight: 500 }}>{d.tool}</div>}
                               <div
-                                className="mono ellipsis"
-                                style={{ fontWeight: wide ? 600 : 400, fontSize: wide ? 12 : 11, color: d.verdict === "allow" ? "var(--ink-2)" : undefined }}
+                                className="ellipsis"
+                                style={{
+                                  fontWeight: wide ? 500 : 400,
+                                  fontSize: wide ? 13 : 12,
+                                  color: d.verdict === "allow" || !wide ? "var(--ink-2)" : "var(--ink)"
+                                }}
                               >
-                                {d.reasonCode}
+                                {shortReason(d.reasonCode)}
                                 {nFind > 0 && (
-                                  <span style={{ color: "var(--crimson)", fontWeight: 500 }}>
-                                    {" "}· {topSev} ({nFind})
+                                  <span className="muted" style={{ fontWeight: 400 }}>
+                                    {" "}· {nFind} {nFind === 1 ? "match" : "matches"}
                                   </span>
                                 )}
                               </div>
                             </td>
                             <td><TrustTags labels={d.trustLabels} /></td>
-                            {wide && (
-                              <td>
-                                <span className="mono muted row" style={{ fontSize: 11, gap: 5, minWidth: 0 }} title={note ?? undefined}>
-                                  {note && <Lock size={11} aria-hidden="true" style={{ flex: "none" }} />}
-                                  <span className="ellipsis">{visible}</span>
+                            <td style={{ textAlign: "right" }} title={fullStamp(d.at)}>
+                              {isNew ? (
+                                <span className="row" style={{ justifyContent: "flex-end", fontSize: 12, fontWeight: 600, gap: 5 }}>
+                                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--sun)" }} aria-hidden="true" />
+                                  {ago(d.at, now)}
                                 </span>
-                              </td>
-                            )}
+                              ) : (
+                                <span className="mono muted" style={{ fontSize: 12 }}>{ago(d.at, now)} ago</span>
+                              )}
+                            </td>
                           </tr>
                         );
                       })}
