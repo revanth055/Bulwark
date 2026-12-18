@@ -25,48 +25,48 @@ export function evaluateToolCall(policy: BulwarkPolicy, tool: string, labels: Tr
   const steps: TraceStep[] = [];
   const skipRest = (from: number) => {
     const all: Array<[string, string]> = [
-      ["On the allowlist", ""],
-      ["Explicit deny rule", ""],
-      ["Sensitive tool with external-only inputs", ""],
-      ["Approval required", ""]
+      ["Allowlist", ""],
+      ["Explicit deny", ""],
+      ["Trust check (FR3)", ""],
+      ["Approval", ""]
     ];
     for (let i = from; i < all.length; i++) steps.push({ title: all[i][0], detail: "Not reached", state: "skip" });
   };
 
   if (!rule) {
-    steps.push({ title: "On the allowlist", detail: `${tool} is not listed in policy v${policy.version}. Default action is deny.`, state: "stop" });
+    steps.push({ title: "Allowlist", detail: `Not listed in policy v${policy.version}`, state: "stop" });
     skipRest(1);
     return { allowed: false, action: "deny", reasonCode: "TOOL_NOT_IN_ALLOWLIST", ruleId: "POL-DEFAULT-DENY", steps };
   }
-  steps.push({ title: "On the allowlist", detail: `${tool} is listed in policy v${policy.version}`, state: "pass" });
+  steps.push({ title: "Allowlist", detail: `Listed in policy v${policy.version}`, state: "pass" });
 
   if (rule.action === "deny") {
-    steps.push({ title: "Explicit deny rule", detail: `${tool} is always denied by policy`, state: "stop" });
+    steps.push({ title: "Explicit deny", detail: `Blocked by policy`, state: "stop" });
     skipRest(2);
     return { allowed: false, action: "deny", reasonCode: "TOOL_EXPLICITLY_DENIED", ruleId: `POL-${tool.toUpperCase()}-DENY`, steps };
   }
-  steps.push({ title: "Explicit deny rule", detail: `None for ${tool}`, state: "pass" });
+  steps.push({ title: "Explicit deny", detail: `No explicit deny rule`, state: "pass" });
 
   const externalOnly = labels.length > 0 && labels.every((l) => l === "external");
   if (rule.sensitive && externalOnly) {
     steps.push({
-      title: "Sensitive tool with external-only inputs",
-      detail: `${tool} is sensitive and every input is labelled external. FR3 denies the call.`,
+      title: "Trust check (FR3)",
+      detail: `Sensitive tool with external-only input`,
       state: "stop"
     });
     skipRest(3);
     return { allowed: false, action: "deny", reasonCode: "SENSITIVE_TOOL_EXTERNAL_ONLY", ruleId: "POL-TRUST-SENSITIVE-001", steps };
   }
   steps.push({
-    title: "Sensitive tool with external-only inputs",
-    detail: rule.sensitive ? "A user or system label is present, so FR3 does not deny" : `${tool} is not sensitive`,
+    title: "Trust check (FR3)",
+    detail: rule.sensitive ? "User or system span present" : "Non-sensitive tool",
     state: "pass"
   });
 
   if (rule.action === "require_approval") {
-    steps.push({ title: "Approval required", detail: `${tool} waits in the approval queue for a reviewer`, state: "wait" });
+    steps.push({ title: "Approval", detail: "Requires reviewer sign-off", state: "wait" });
     return { allowed: false, action: "require_approval", reasonCode: "TOOL_REQUIRES_APPROVAL", ruleId: `POL-${tool.toUpperCase()}-APPROVAL`, steps };
   }
-  steps.push({ title: "Approval required", detail: "No approval needed. The call runs.", state: "pass" });
+  steps.push({ title: "Approval", detail: "No approval required", state: "pass" });
   return { allowed: true, action: "allow", reasonCode: "TOOL_ALLOWED", ruleId: `POL-${tool.toUpperCase()}-ALLOW`, steps };
 }
