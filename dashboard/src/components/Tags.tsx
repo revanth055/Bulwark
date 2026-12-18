@@ -1,22 +1,31 @@
-import { Cpu, Globe, User } from "lucide-react";
+import { AlertTriangle, Ban, CheckCircle2, Clock, Cpu, Globe, ShieldX, User, XCircle } from "lucide-react";
 import type { TrustLabel } from "../types";
-import { TRUST_COLOR, VERDICT_TONE } from "../utils/format";
+import { TRUST_COLOR } from "../utils/format";
 
-const VERDICT_LABEL: Record<string, string> = {
-  require_approval: "review",
-  block: "block",
-  deny: "deny",
-  allow: "allow",
-  flag: "flag",
-  approved: "approved",
-  rejected: "rejected"
+const VERDICT_META: Record<string, { label: string; color: string; Icon: typeof Clock }> = {
+  require_approval: { label: "Review", color: "var(--ochre)", Icon: Clock },
+  pending: { label: "Pending", color: "var(--ochre)", Icon: Clock },
+  block: { label: "Block", color: "var(--crimson)", Icon: ShieldX },
+  deny: { label: "Deny", color: "var(--crimson)", Icon: Ban },
+  rejected: { label: "Rejected", color: "var(--crimson)", Icon: XCircle },
+  flag: { label: "Flag", color: "var(--ochre)", Icon: AlertTriangle },
+  allow: { label: "Allow", color: "var(--pine)", Icon: CheckCircle2 },
+  approved: { label: "Approved", color: "var(--pine)", Icon: CheckCircle2 }
 };
 
 export function VerdictTag({ verdict }: { verdict: string }) {
+  const meta = VERDICT_META[verdict];
+  const Icon = meta?.Icon;
+  const label = meta?.label ?? verdict;
+  const color = meta?.color ?? "var(--muted)";
   return (
-    <span className={`tag ${VERDICT_TONE[verdict] ?? ""}`} title={verdict}>
-      <span className="dot" aria-hidden="true" />
-      {VERDICT_LABEL[verdict] ?? verdict}
+    <span className="status-item" title={verdict}>
+      {Icon ? (
+        <Icon size={13} strokeWidth={1.85} style={{ color, flex: "none" }} aria-hidden="true" />
+      ) : (
+        <span className="status-dot" style={{ background: color }} aria-hidden="true" />
+      )}
+      <span>{label}</span>
     </span>
   );
 }
@@ -65,8 +74,13 @@ export function Meter({ level, decorative }: { level: 1 | 2 | 3; decorative?: bo
 }
 
 export function SeverityTag({ severity }: { severity: string }) {
-  const cls = severity === "critical" ? "t-crimson-solid" : severity === "high" ? "t-crimson" : "t-ochre";
-  return <span className={`tag ${cls}`}>{severity}</span>;
+  const color = severity === "critical" ? "var(--crimson)" : severity === "high" ? "var(--rust)" : "var(--ochre)";
+  return (
+    <span className="sev-item" style={{ color }}>
+      <span className="status-dot" style={{ background: color }} aria-hidden="true" />
+      <span>{severity}</span>
+    </span>
+  );
 }
 
 /** A rampart seen side on: three merlons on a wall. */

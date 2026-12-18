@@ -121,7 +121,7 @@ export function PolicyView({ policy, onOpenLab }: PolicyViewProps) {
               <tr key={name}>
                 <th scope="row" className="mono">{name}</th>
                 <td><VerdictTag verdict={rule.action} /></td>
-                <td>{rule.sensitive ? <span className="tag t-crimson">Yes</span> : <span className="ink-2">No</span>}</td>
+                <td>{rule.sensitive ? <span style={{ color: "var(--crimson)", fontWeight: 500 }}>Yes</span> : <span className="muted">No</span>}</td>
                 <td>
                   {rule.arguments && Object.keys(rule.arguments).length > 0 ? (
                     Object.entries(rule.arguments).map(([arg, spec]) => <ArgLine key={arg} name={arg} spec={spec} />)
@@ -135,7 +135,7 @@ export function PolicyView({ policy, onOpenLab }: PolicyViewProps) {
               <th scope="row">
                 Anything else <span className="mono muted" style={{ fontWeight: 400 }}>e.g. exec_shell</span>
               </th>
-              <td><span className="tag"><span className="dot" aria-hidden="true" />deny by default</span></td>
+              <td><VerdictTag verdict="deny" /></td>
               <td className="ink-2">n/a</td>
               <td className="ink-2">Matched by <span className="mono">POL-DEFAULT-DENY</span></td>
             </tr>
