@@ -41,7 +41,6 @@ uniform float uRadii[${MAX_RECTS}]; // corner radius px
 
 vec2 coverUv(vec2 px) {
   vec2 uv = px / uRes;
-  uv.y = 1.0 - uv.y;
   float screenAsp = uRes.x / max(uRes.y, 1.0);
   float imgAsp = uImgSize.x / max(uImgSize.y, 1.0);
   vec2 s = vec2(1.0);

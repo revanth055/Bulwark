@@ -35,7 +35,7 @@ export function Limits() {
     <section id="limits" className="limits" aria-labelledby="limits-h">
       <div className="limits-head">
         <h2 id="limits-h">Limitations</h2>
-        <a className="muted" style={{ fontSize: 12 }} href={`${REPO}/blob/main/docs/THREAT_MODEL.md`} target="_blank" rel="noreferrer">
+        <a className="limits-link" href={`${REPO}/blob/main/docs/THREAT_MODEL.md`} target="_blank" rel="noreferrer">
           docs/THREAT_MODEL.md
         </a>
       </div>
