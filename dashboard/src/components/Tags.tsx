@@ -84,10 +84,10 @@ export function SeverityTag({ severity }: { severity: string }) {
 }
 
 /** A rampart seen side on: three merlons on a wall. */
-export function BrandMark({ size = 30 }: { size?: number }) {
+export function BrandMark({ size = 30, bare }: { size?: number; bare?: boolean }) {
   return (
     <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true">
-      <rect width="16" height="16" rx="4.5" fill="var(--ink)" />
+      {!bare && <rect width="16" height="16" rx="4.5" fill="var(--ink)" />}
       <path d="M3 5h2v3h2V5h2v3h2V5h2v7H3z" fill="var(--sun)" />
     </svg>
   );
