@@ -45,7 +45,7 @@ export function AppHeader(props: AppHeaderProps) {
     { key: "Blocked", n: blocked, style: { background: "var(--primary)", color: "var(--primary-ink)" }, cls: "" },
     { key: "Denied", n: denied, style: { border: "1px solid var(--line-2)" }, cls: "hatch" },
     { key: "Sent for review", n: review, style: { background: "var(--sun)", color: "var(--sun-ink)", fontWeight: 600 }, cls: "" },
-    { key: "Allowed", n: allowed, style: { border: "1.5px solid var(--ink-2)", background: "var(--surface)" }, cls: "" }
+    { key: "Allowed", n: allowed, style: { border: "1.5px solid var(--ink-2)" }, cls: "glass" }
   ].filter((b) => b.n > 0);
 
   return (

@@ -144,7 +144,7 @@ export function App() {
   const openDialog = (a: ApprovalRecord, kind: "approve" | "reject") => setDialog({ approvalId: a.id, kind });
 
   return (
-    <div className={`bw ${dark ? "dark" : ""} ${mode === "demo" ? "demo-frame" : ""}`}>
+    <div className={`bw bw-stage ${dark ? "dark" : ""} ${mode === "demo" ? "demo-frame" : ""}`}>
       <AppHeader
         tab={tab}
         onTab={setTab}
