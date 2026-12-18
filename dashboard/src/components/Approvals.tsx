@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Clock, Info, Lock, ShieldCheck } from "lucide-react";
 import type { ApprovalRecord, BulwarkPolicy } from "../types";
-import { ago, timeOf, TRUST_COLOR } from "../utils/format";
+import { ago, timeOf } from "../utils/format";
 import { JsonBlock, TrustTag, VerdictTag } from "./Tags";
 import type { ConnectionMode } from "./AppHeader";
 
@@ -62,45 +62,40 @@ export function Approvals({ approvals, policy, mode, now, onDecide, onOpenLedger
               <article key={a.id} className="panel appr-card" aria-label={`Approval ${a.id}, ${a.tool}`}>
                 <div>
                   <p className="mono muted" style={{ fontSize: 11 }}>{a.id}</p>
-                  <h2 className="mono" style={{ fontSize: 20, fontWeight: 400 }}>{a.tool}</h2>
+                  <h2 className="mono" style={{ fontSize: 15, fontWeight: 500 }}>{a.tool}</h2>
                   <div className="row wrap" style={{ gap: 6 }}>
                     <VerdictTag verdict="require_approval" />
                     {sensitive && <span className="muted" style={{ fontSize: 12 }}>· sensitive</span>}
                   </div>
-                  <p className="row ink-2" style={{ fontSize: 12, gap: 6 }}>
-                    <Clock size={14} aria-hidden="true" />
-                    Waiting {ago(a.createdAt, now)} · since {timeOf(a.createdAt)} UTC
+                  <p className="row muted" style={{ fontSize: 12, gap: 5 }}>
+                    <Clock size={12} aria-hidden="true" />
+                    {ago(a.createdAt, now)} · {timeOf(a.createdAt)} UTC
                   </p>
                   <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: "flex-start", paddingLeft: 0, color: "var(--accent)" }} onClick={onOpenLedger}>
                     Open in ledger
                   </button>
                 </div>
                 <div>
-                  <p className="label row" style={{ gap: 6 }}>
-                    <Lock size={12} aria-hidden="true" />
-                    Arguments, redacted
+                  <p className="label row" style={{ gap: 5, fontSize: 11 }}>
+                    <Lock size={11} aria-hidden="true" />
+                    Arguments
                   </p>
                   <JsonBlock text={a.redactedArguments} />
                 </div>
                 <div>
-                  <p className="label">Trust provenance</p>
-                  <div className="prov-bar" aria-hidden="true">
-                    {a.trustLabels.map((l) => (
-                      <span key={l} style={{ flex: 1, background: TRUST_COLOR[l] }} />
-                    ))}
-                  </div>
-                  <div className="row wrap" style={{ gap: 4 }}>
+                  <p className="label" style={{ fontSize: 11 }}>Trust</p>
+                  <div className="row wrap" style={{ gap: 10 }}>
                     {a.trustLabels.map((l) => (
                       <TrustTag key={l} label={l} />
                     ))}
                   </div>
-                  <p className="ink-2" style={{ fontSize: 12 }}>{provenanceText(a)}</p>
+                  <p className="muted" style={{ fontSize: 12 }}>{provenanceText(a)}</p>
                   <div className="spacer" />
-                  <div className="row">
-                    <button className="btn btn-approve" type="button" disabled={lost} onClick={() => onDecide(a, "approve")}>
+                  <div className="row" style={{ gap: 8 }}>
+                    <button className="btn btn-approve btn-sm" type="button" disabled={lost} onClick={() => onDecide(a, "approve")}>
                       Approve…
                     </button>
-                    <button className="btn btn-reject" type="button" disabled={lost} onClick={() => onDecide(a, "reject")}>
+                    <button className="btn btn-reject btn-sm" type="button" disabled={lost} onClick={() => onDecide(a, "reject")}>
                       Reject…
                     </button>
                   </div>

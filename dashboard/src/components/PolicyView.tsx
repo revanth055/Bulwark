@@ -18,47 +18,35 @@ function patternLabel(pattern: string): string {
 function ArgLine({ name, spec }: { name: string; spec: ArgSpec }) {
   const [open, setOpen] = useState(false);
   const long = !!spec.pattern && patternLabel(spec.pattern) !== spec.pattern;
+  const parts: string[] = [];
+  if (spec.type) parts.push(spec.type);
+  if (spec.maxLength !== undefined) parts.push(`max ${spec.maxLength}`);
+  if (spec.enum) parts.push(spec.enum.join(" | "));
+  if (spec.required) parts.push("required");
+
   return (
     <div>
-      <div className="cx-line">
-        <span className="mono cx-arg">{name}</span>
-        {spec.type && (
-          <span className="cx"><b>type</b><span>{spec.type}</span></span>
-        )}
+      <div className="arg-row">
+        <span className="arg-name">{name}</span>
+        {parts.length > 0 && <span className="arg-meta">{parts.join(" · ")}</span>}
         {spec.pattern &&
           (long ? (
             <button
               type="button"
-              className="cx"
+              className="arg-toggle"
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
               title={`/${spec.pattern}/`}
             >
-              <b>pattern</b>
-              <span className="row" style={{ gap: 4 }}>
-                {patternLabel(spec.pattern)}
-                <ChevronDown size={12} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : undefined }} />
-              </span>
+              <span>/{patternLabel(spec.pattern)}/</span>
+              <ChevronDown size={11} aria-hidden="true" style={{ transform: open ? "rotate(180deg)" : undefined }} />
             </button>
           ) : (
-            <span className="cx"><b>pattern</b><span>{spec.pattern}</span></span>
+            <span className="arg-meta">/{spec.pattern}/</span>
           ))}
-        {spec.maxLength !== undefined && (
-          <span className="cx"><b>max</b><span>{spec.maxLength}</span></span>
-        )}
-        {spec.enum && (
-          <span className="cx">
-            <b>enum</b>
-            <span>{spec.enum.join(" · ")}</span>
-          </span>
-        )}
-        {spec.required && <span className="cx"><span>required</span></span>}
       </div>
       {open && spec.pattern && (
-        <div className="pattern-full">
-          <p className="label">Full pattern</p>
-          <p className="mono">/{spec.pattern}/</p>
-        </div>
+        <div className="pattern-full mono muted">/{spec.pattern}/</div>
       )}
     </div>
   );
@@ -81,25 +69,21 @@ export function PolicyView({ policy, onOpenLab }: PolicyViewProps) {
         </button>
       </div>
 
-      <div className="policy-banners">
-        <section className="panel night policy-banner">
-          <span className="ico"><ShieldX size={20} strokeWidth={1.6} aria-hidden="true" /></span>
+      <div className="policy-rules-bar">
+        <div className="policy-rule-item">
+          <ShieldX size={16} strokeWidth={1.75} style={{ color: "var(--crimson)", flex: "none", marginTop: 2 }} aria-hidden="true" />
           <div>
-            <p className="label">Default action</p>
-            <h2 className="display">Deny. Fail-closed.</h2>
-            <p className="ink-2">Unlisted tools and policy load errors are denied.</p>
+            <h2>Default: Deny (fail-closed)</h2>
+            <p>Unlisted tools and policy load errors are denied.</p>
           </div>
-        </section>
-        <section className="panel policy-banner">
-          <span className="ico"><ShieldOff size={20} strokeWidth={1.6} aria-hidden="true" /></span>
+        </div>
+        <div className="policy-rule-item">
+          <ShieldOff size={16} strokeWidth={1.75} style={{ color: "var(--rust)", flex: "none", marginTop: 2 }} aria-hidden="true" />
           <div>
-            <p className="label">FR3 · POL-TRUST-SENSITIVE-001</p>
-            <h2 className="display">External-only never authorizes sensitive tools</h2>
-            <p className="ink-2">
-              Calls labelled only <TrustTag label="external" /> are denied on sensitive tools.
-            </p>
+            <h2>FR3: Trust boundary</h2>
+            <p>Sensitive tools deny calls labelled only <TrustTag label="external" />.</p>
           </div>
-        </section>
+        </div>
       </div>
 
       <section className="panel" aria-label="Tools" style={{ overflow: "clip" }}>
@@ -126,9 +110,11 @@ export function PolicyView({ policy, onOpenLab }: PolicyViewProps) {
                 <td>{rule.sensitive ? <span style={{ color: "var(--crimson)", fontWeight: 500 }}>Yes</span> : <span className="muted">No</span>}</td>
                 <td>
                   {rule.arguments && Object.keys(rule.arguments).length > 0 ? (
-                    Object.entries(rule.arguments).map(([arg, spec]) => <ArgLine key={arg} name={arg} spec={spec} />)
+                    <div className="arg-list">
+                      {Object.entries(rule.arguments).map(([arg, spec]) => <ArgLine key={arg} name={arg} spec={spec} />)}
+                    </div>
                   ) : (
-                    <span className="ink-2">{rule.action === "deny" ? "None. Always denied." : "None"}</span>
+                    <span className="muted">{rule.action === "deny" ? "Always denied" : "None"}</span>
                   )}
                 </td>
               </tr>

@@ -161,13 +161,13 @@ export function Lab({ policy, proxyLive, onNewDecision }: LabProps) {
   }
 
   const legend = (
-    <div className="row wrap muted" style={{ gap: 12, fontSize: 12 }}>
+    <div className="row wrap muted" style={{ gap: 12, fontSize: 11.5 }}>
       <span className="mono">{text.length} chars</span>
       <span className="spacer" />
-      <span className="row" style={{ gap: 5 }}><mark className="ovr swatch" />OVR override</span>
-      <span className="row" style={{ gap: 5 }}><mark className="hid swatch" />HID hidden</span>
-      <span className="row" style={{ gap: 5 }}><mark className="enc swatch" />ENC encoded</span>
-      <span className="row" style={{ gap: 5 }}><mark className="spf swatch" />SPF spoofing</span>
+      <span className="row" style={{ gap: 5 }}><span className="fam-dot" style={{ background: "var(--ovr)" }} />Override</span>
+      <span className="row" style={{ gap: 5 }}><span className="fam-dot" style={{ background: "var(--hid)" }} />Hidden</span>
+      <span className="row" style={{ gap: 5 }}><span className="fam-dot" style={{ background: "var(--enc)" }} />Encoded</span>
+      <span className="row" style={{ gap: 5 }}><span className="fam-dot" style={{ background: "var(--spf)" }} />Spoofing</span>
     </div>
   );
 
@@ -328,14 +328,14 @@ export function Lab({ policy, proxyLive, onNewDecision }: LabProps) {
                 {guard.steps.map((s, i) => (
                   <li key={s.title} className={`trace-step ${s.state}`}>
                     <span className="n" aria-hidden="true">
-                      {s.state === "pass" ? <Check size={13} /> : s.state === "stop" ? <X size={13} /> : i + 1}
+                      {s.state === "pass" ? <Check size={13} strokeWidth={2.2} /> : s.state === "stop" ? <X size={13} strokeWidth={2.2} /> : i + 1}
                     </span>
                     <div className="stack" style={{ gap: 2 }}>
-                      <p style={{ fontWeight: 600 }}>{s.title}</p>
-                      <p className="ink-2" style={{ fontSize: 12 }}>{s.detail}</p>
+                      <p style={{ fontSize: 12.5, fontWeight: 500 }}>{s.title}</p>
+                      <p className="muted" style={{ fontSize: 12 }}>{s.detail}</p>
                     </div>
                     <span className="state">
-                      {s.state === "pass" ? "pass" : s.state === "stop" ? "stopped here" : s.state === "wait" ? "needs a reviewer" : "skipped"}
+                      {s.state === "pass" ? "pass" : s.state === "stop" ? "stopped" : s.state === "wait" ? "review" : "skipped"}
                     </span>
                   </li>
                 ))}

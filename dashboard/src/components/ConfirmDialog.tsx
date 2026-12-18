@@ -93,10 +93,10 @@ export function ConfirmDialog({ approval: a, kind, mode, now, onCancel, onConfir
         <div className="dialog-body">
           <div className="stack" style={{ gap: 8 }}>
             <h2 id="dlg-title">
-              {kind === "approve" ? "Approve and run " : "Reject "}
-              <span className="mono" style={{ fontSize: 18 }}>{a.tool}</span>?
+              {kind === "approve" ? "Approve " : "Reject "}
+              <span className="mono" style={{ fontSize: 14 }}>{a.tool}</span>?
             </h2>
-            {!resolved && <p className="ink-2">{consequence(a.tool, kind)}</p>}
+            {!resolved && <p className="muted" style={{ fontSize: 12.5 }}>{consequence(a.tool, kind)}</p>}
           </div>
 
           {resolved ? (
@@ -176,19 +176,19 @@ export function ConfirmDialog({ approval: a, kind, mode, now, onCancel, onConfir
         <div className="dialog-foot">
           {resolved ? (
             <>
-              <button className="btn btn-subtle" type="button" onClick={onViewInLedger}>View in ledger</button>
-              <button className="btn btn-primary" type="button" onClick={onCancel}>Close</button>
+              <button className="btn btn-subtle btn-sm" type="button" onClick={onViewInLedger}>View in ledger</button>
+              <button className="btn btn-primary btn-sm" type="button" onClick={onCancel}>Close</button>
             </>
           ) : (
             <>
-              <button className="btn btn-ghost" type="button" onClick={onCancel}>Cancel</button>
+              <button className="btn btn-ghost btn-sm" type="button" onClick={onCancel}>Cancel</button>
               {kind === "approve" ? (
-                <button className="btn btn-approve" type="button" disabled={!canSubmit && (id.length > 0 || triedEmpty)} onClick={submit}>
-                  <Check size={16} aria-hidden="true" />
+                <button className="btn btn-approve btn-sm" type="button" disabled={!canSubmit && (id.length > 0 || triedEmpty)} onClick={submit}>
+                  <Check size={14} aria-hidden="true" />
                   {busy ? "Sending…" : "Approve and run"}
                 </button>
               ) : (
-                <button className="btn btn-danger" type="button" disabled={!canSubmit && (id.length > 0 || triedEmpty)} onClick={submit}>
+                <button className="btn btn-danger btn-sm" type="button" disabled={!canSubmit && (id.length > 0 || triedEmpty)} onClick={submit}>
                   {busy ? "Sending…" : "Reject call"}
                 </button>
               )}

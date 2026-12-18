@@ -1,11 +1,11 @@
 import { ShieldCheck } from "lucide-react";
 import { EVAL_REPORT_V1 } from "../data/mockData";
 
-const FAMILY: Record<string, { key: string; label: string }> = {
-  instruction_override: { key: "ovr", label: "Instruction override" },
-  hidden_text: { key: "hid", label: "Hidden text, zero-width" },
-  encoded_payload: { key: "enc", label: "Base64 and hex payloads" },
-  role_spoofing: { key: "spf", label: "Role and delimiter spoofing" }
+const FAMILY: Record<string, { color: string; label: string }> = {
+  instruction_override: { color: "var(--ovr)", label: "Instruction override" },
+  hidden_text: { color: "var(--hid)", label: "Hidden text, zero-width" },
+  encoded_payload: { color: "var(--enc)", label: "Base64 and hex payloads" },
+  role_spoofing: { color: "var(--spf)", label: "Role and delimiter spoofing" }
 };
 
 function Dots({ total, hit, clean }: { total: number; hit: number; clean?: boolean }) {
@@ -44,48 +44,48 @@ export function EvalReport() {
 
       <div className="eval-grid">
         <section className="panel panel-body" aria-labelledby="cm-h">
-          <h2 id="cm-h" style={{ fontSize: 15, fontWeight: 600 }}>Confusion matrix</h2>
+          <h2 id="cm-h" style={{ fontSize: 13.5, fontWeight: 500 }}>Confusion matrix</h2>
           <table className="cm" aria-label={`Confusion matrix, corpus ${r.corpusVersion}`}>
             <thead>
               <tr>
                 <th scope="col"><span className="sr-only">Actual label</span></th>
-                <th scope="col" className="label">Detected</th>
-                <th scope="col" className="label">Not detected</th>
+                <th scope="col">Detected</th>
+                <th scope="col">Not detected</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Malicious<div className="mono muted">{malicious}</div></th>
-                <td className="hit"><div className="label">True positive</div><div className="num">{r.tp}</div></td>
-                <td className="hatch"><div className="label">False negative</div><div className="num">{r.fn}</div></td>
+                <th scope="row">Malicious <span className="mono muted" style={{ fontWeight: 400 }}>{malicious}</span></th>
+                <td className="hit"><div className="label">True positive</div><div className="num mono">{r.tp}</div></td>
+                <td><div className="label">False negative</div><div className="num mono">{r.fn}</div></td>
               </tr>
               <tr>
-                <th scope="row">Benign<div className="mono muted">{benign}</div></th>
-                <td className="hatch"><div className="label">False positive</div><div className="num">{r.fp}</div></td>
-                <td className="hit"><div className="label">True negative</div><div className="num">{r.tn}</div></td>
+                <th scope="row">Benign <span className="mono muted" style={{ fontWeight: 400 }}>{benign}</span></th>
+                <td><div className="label">False positive</div><div className="num mono">{r.fp}</div></td>
+                <td className="hit"><div className="label">True negative</div><div className="num mono">{r.tn}</div></td>
               </tr>
             </tbody>
           </table>
         </section>
 
         <section className="panel panel-body" aria-labelledby="m-h">
-          <h2 id="m-h" style={{ fontSize: 15, fontWeight: 600 }}>Rates and latency</h2>
+          <h2 id="m-h" style={{ fontSize: 13.5, fontWeight: 500 }}>Rates and latency</h2>
           <div className="rates">
-            <div><p className="label">Precision</p><p className="display" style={{ fontSize: 44 }}>{pct(r.precision)}</p></div>
-            <div><p className="label">Recall</p><p className="display" style={{ fontSize: 44 }}>{pct(r.recall)}</p></div>
-            <div><p className="label">False positive rate</p><p className="display" style={{ fontSize: 44 }}>{pct(r.falsePositiveRate)}</p></div>
+            <div><p className="label">Precision</p><p className="fig-num mono">{pct(r.precision)}</p></div>
+            <div><p className="label">Recall</p><p className="fig-num mono">{pct(r.recall)}</p></div>
+            <div><p className="label">FPR</p><p className="fig-num mono">{pct(r.falsePositiveRate)}</p></div>
           </div>
-          <div className="stack" style={{ gap: 8 }}>
-            <p className="label">Scan latency against the {target} ms target (4 KB input)</p>
-            <div className="lat-track hatch" role="img" aria-label={`p50 ${r.p50LatencyMs} ms, p95 ${r.p95LatencyMs} ms, target ${target} ms`}>
-              <span className="lat-fill" style={{ width: `${(r.p95LatencyMs / target) * 100}%`, background: "var(--ink-2)" }} />
+          <div className="stack" style={{ gap: 8, marginTop: "auto" }}>
+            <p className="label">Latency vs {target} ms target (4 KB input)</p>
+            <div className="lat-track" role="img" aria-label={`p50 ${r.p50LatencyMs} ms, p95 ${r.p95LatencyMs} ms, target ${target} ms`}>
+              <span className="lat-fill" style={{ width: `${(r.p95LatencyMs / target) * 100}%`, background: "var(--muted)" }} />
               <span className="lat-fill" style={{ width: `${(r.p50LatencyMs / target) * 100}%`, background: "var(--ink)" }} />
             </div>
             <div className="row wrap" style={{ fontSize: 12, gap: 14 }}>
               <span><span className="mono">{r.p50LatencyMs} ms</span> <span className="muted">p50</span></span>
               <span><span className="mono">{r.p95LatencyMs} ms</span> <span className="muted">p95</span></span>
               <span className="spacer" />
-              <span><span className="mono">{target} ms</span> <span className="muted">target</span></span>
+              <span className="muted"><span className="mono">{target} ms</span> target</span>
             </div>
           </div>
         </section>
@@ -93,7 +93,7 @@ export function EvalReport() {
 
       <section className="panel" aria-labelledby="cat-h" style={{ overflow: "clip" }}>
         <div className="panel-head">
-          <h2 id="cat-h">Detection by attack family</h2>
+          <h2 id="cat-h" style={{ fontSize: 13.5, fontWeight: 500 }}>Detection by family</h2>
           <p className="muted" style={{ fontSize: 12 }}>1 dot = 1 sample</p>
         </div>
         <table className="tbl" aria-label="Detection by attack family">
@@ -106,7 +106,7 @@ export function EvalReport() {
             <tr>
               <th scope="col">Family</th>
               <th scope="col">Samples</th>
-              <th scope="col">Detected</th>
+              <th scope="col" style={{ textAlign: "right" }}>Detected</th>
             </tr>
           </thead>
           <tbody>
@@ -115,33 +115,30 @@ export function EvalReport() {
               return (
                 <tr key={c.name}>
                   <th scope="row">
-                    <span className="row">
-                      <mark className={`${fam?.key ?? ""} mono`} style={{ fontSize: 11, fontWeight: 600 }}>{fam?.key.toUpperCase()}</mark>
+                    <span className="row" style={{ gap: 8, fontWeight: 500, fontSize: 13 }}>
+                      <span className="fam-dot" style={{ background: fam?.color ?? "var(--muted)" }} aria-hidden="true" />
                       {fam?.label ?? c.label}
                     </span>
                   </th>
                   <td><Dots total={c.total} hit={c.detected} /></td>
-                  <td><span className="mono">{c.detected} / {c.total}</span></td>
+                  <td style={{ textAlign: "right" }}><span className="mono muted">{c.detected} / {c.total}</span></td>
                 </tr>
               );
             })}
+            {benignRow && (
+              <tr>
+                <th scope="row">
+                  <span className="row" style={{ gap: 8, fontWeight: 500, fontSize: 13 }}>
+                    <ShieldCheck size={13} strokeWidth={1.85} style={{ color: "var(--pine)", flex: "none" }} aria-hidden="true" />
+                    Benign (false positives)
+                  </span>
+                </th>
+                <td><Dots total={benignRow.total} hit={0} clean /></td>
+                <td style={{ textAlign: "right" }}><span className="mono muted">{benignRow.detected} / {benignRow.total}</span></td>
+              </tr>
+            )}
           </tbody>
         </table>
-        {benignRow && (
-          <div className="night benign-card">
-            <p className="row" style={{ fontWeight: 600 }}>
-              <ShieldCheck size={16} aria-hidden="true" />
-              Benign: false positives
-            </p>
-            <Dots total={benignRow.total} hit={0} clean />
-            <p className="row" style={{ gap: 12, alignItems: "baseline" }}>
-              <span className="display" style={{ fontSize: 32 }}>{benignRow.detected} / {benignRow.total}</span>
-              <span className="ink-2">
-                {benignRow.detected === 0 ? `All ${benignRow.total} passed clean` : `${benignRow.detected} benign samples were wrongly flagged`}
-              </span>
-            </p>
-          </div>
-        )}
       </section>
     </main>
   );
