@@ -145,6 +145,8 @@ export function App() {
 
   return (
     <div className={`bw bw-stage ${dark ? "dark" : ""} ${mode === "demo" ? "demo-frame" : ""}`}>
+      <div className="bw-bg" style={{ backgroundImage: 'url("./bg.jpg")' }} aria-hidden="true" />
+      <div className="bw-bg-scrim" aria-hidden="true" />
       <AppHeader
         tab={tab}
         onTab={setTab}
