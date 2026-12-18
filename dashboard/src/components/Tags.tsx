@@ -1,5 +1,6 @@
+import { Cpu, Globe, User } from "lucide-react";
 import type { TrustLabel } from "../types";
-import { TRUST_TONE, VERDICT_TONE } from "../utils/format";
+import { TRUST_COLOR, VERDICT_TONE } from "../utils/format";
 
 const VERDICT_LABEL: Record<string, string> = {
   require_approval: "review",
@@ -20,15 +21,27 @@ export function VerdictTag({ verdict }: { verdict: string }) {
   );
 }
 
-export function TrustTag({ label, compact }: { label: TrustLabel; compact?: boolean }) {
-  return <span className={`tag ${compact ? "tag-sm " : ""}${TRUST_TONE[label]}`}>{label}</span>;
+const TRUST_ICON: Record<TrustLabel, typeof User> = {
+  user: User,
+  external: Globe,
+  system: Cpu
+};
+
+export function TrustTag({ label }: { label: TrustLabel }) {
+  const Icon = TRUST_ICON[label];
+  return (
+    <span className="trust-item">
+      <Icon size={12} strokeWidth={1.75} style={{ color: TRUST_COLOR[label], flex: "none" }} aria-hidden="true" />
+      <span>{label}</span>
+    </span>
+  );
 }
 
 export function TrustTags({ labels }: { labels: TrustLabel[] }) {
   return (
-    <div className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
+    <div className="trust-list">
       {labels.map((l) => (
-        <TrustTag key={l} label={l} compact />
+        <TrustTag key={l} label={l} />
       ))}
     </div>
   );

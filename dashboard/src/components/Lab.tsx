@@ -4,7 +4,7 @@ import type { BulwarkPolicy, Finding, TrustLabel } from "../types";
 import { familyOf } from "../utils/format";
 import { localScanContent } from "../utils/localScanner";
 import { evaluateToolCall, type GuardOutcome } from "../utils/policyEval";
-import { SeverityTag, VerdictTag } from "./Tags";
+import { SeverityTag, TrustTag, VerdictTag } from "./Tags";
 
 interface LabProps {
   policy: BulwarkPolicy;
@@ -184,7 +184,7 @@ export function Lab({ policy, proxyLive, onNewDecision }: LabProps) {
             <h2 id="scan-h">Content scan</h2>
             <span className="mono muted">scanContent</span>
             <div className="spacer" />
-            <span className="tag t-rust">external</span>
+            <TrustTag label="external" />
           </div>
           <div className="panel-body">
             <div className="row wrap" role="group" aria-label="Presets" style={{ gap: 6 }}>

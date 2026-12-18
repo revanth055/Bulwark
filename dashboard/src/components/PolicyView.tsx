@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ShieldOff, ShieldX } from "lucide-react";
 import type { BulwarkPolicy, ToolPolicyRule } from "../types";
-import { VerdictTag } from "./Tags";
+import { TrustTag, VerdictTag } from "./Tags";
 
 interface PolicyViewProps {
   policy: BulwarkPolicy;
@@ -94,7 +94,7 @@ export function PolicyView({ policy, onOpenLab }: PolicyViewProps) {
             <p className="label">FR3 · POL-TRUST-SENSITIVE-001</p>
             <h2 className="display">External-only never authorizes sensitive tools</h2>
             <p className="ink-2">
-              Calls labelled only <span className="tag t-rust">external</span> are denied on sensitive tools.
+              Calls labelled only <TrustTag label="external" /> are denied on sensitive tools.
             </p>
           </div>
         </section>
