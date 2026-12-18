@@ -149,6 +149,54 @@
   );
   pointer-events: none;
 }
+.bw-gl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+}
+/* When WebGL2 shader is live, let the shader handle blur, refraction, dispersion & shadows cleanly */
+.bw-stage.gl-active .bw-bg,
+.bw-stage.gl-active .bw-bg-scrim {
+  opacity: 0;
+}
+.bw-stage.gl-active .panel,
+.bw-stage.gl-active .brand-pill,
+.bw-stage.gl-active .top-right-pill,
+.bw-stage.gl-active .glass-dock,
+.bw-stage.gl-active .limit-card,
+.bw-stage.gl-active .policy-rules-bar,
+.bw-stage.gl-active .dialog,
+.bw-stage.gl-active [role="dialog"] {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.bw-stage.gl-active.dark .panel,
+.bw-stage.gl-active.dark .brand-pill,
+.bw-stage.gl-active.dark .top-right-pill,
+.bw-stage.gl-active.dark .glass-dock,
+.bw-stage.gl-active.dark .limit-card,
+.bw-stage.gl-active.dark .policy-rules-bar,
+.bw-stage.gl-active.dark .dialog,
+.bw-stage.gl-active.dark [role="dialog"] {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+/* Keep table well subtle over WebGL2 glass so the refraction stays visible */
+.bw-stage.gl-active .tbl th,
+.bw-stage.gl-active .tbl tr.tbl-group-row td {
+  background: rgba(255, 255, 255, 0.06);
+}
+.bw-stage.gl-active .page-title,
+.bw-stage.gl-active .head-stats,
+.bw-stage.gl-active .limits-head {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.36);
+}
 .bw.dark .bw-bg-scrim {
   background: linear-gradient(
     180deg,

@@ -10,6 +10,7 @@ import { EvalReport } from "./components/EvalReport";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Limits } from "./components/Limits";
 import { Toasts, type ToastItem } from "./components/Toasts";
+import { LiquidGlassCanvas } from "./components/LiquidGlassCanvas";
 
 const THEME_KEY = "bulwark.theme";
 const POLL_MS = 10_000;
@@ -34,6 +35,7 @@ export function App() {
 
   const [dialog, setDialog] = useState<{ approvalId: string; kind: "approve" | "reject" } | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [glActive, setGlActive] = useState(false);
   const toastSeq = useRef(0);
   const modeRef = useRef<ConnectionMode>("loading");
   const knownIds = useRef<Set<string> | null>(null);
@@ -144,9 +146,10 @@ export function App() {
   const openDialog = (a: ApprovalRecord, kind: "approve" | "reject") => setDialog({ approvalId: a.id, kind });
 
   return (
-    <div className={`bw bw-stage ${dark ? "dark" : ""} ${mode === "demo" ? "demo-frame" : ""}`}>
+    <div className={`bw bw-stage ${dark ? "dark" : ""} ${glActive ? "gl-active" : ""} ${mode === "demo" ? "demo-frame" : ""}`}>
       <div className="bw-bg" style={{ backgroundImage: 'url("./bg.jpg")' }} aria-hidden="true" />
       <div className="bw-bg-scrim" aria-hidden="true" />
+      <LiquidGlassCanvas imageUrl="./bg.jpg" dark={dark} onReady={setGlActive} />
       <AppHeader
         tab={tab}
         onTab={setTab}
