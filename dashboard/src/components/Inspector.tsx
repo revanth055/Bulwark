@@ -18,9 +18,9 @@ interface InspectorProps {
 }
 
 const ROLE_TEXT: Record<TrustLabel, string> = {
-  user: "Gives authority for the call",
-  system: "System instruction. Gives authority",
-  external: "Context only. Cannot authorize on its own"
+  user: "Authorizes call",
+  system: "System authority",
+  external: "Context only"
 };
 
 export function Inspector({ decision: d, approval, policy, mode, now, onCollapse, onDecide, onOpenLab }: InspectorProps) {
@@ -90,17 +90,12 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
             ))}
           </div>
           {isScan ? (
-            <>
-              <div className="row" style={{ fontSize: 12 }}>
-                {d.trustLabels.map((l) => (
-                  <TrustTag key={l} label={l} />
-                ))}
-                <span className="ink-2">Scanned input</span>
-              </div>
-              <p className="muted" style={{ fontSize: 12 }}>
-                Detectors ran on all of the input. The label decides which tool calls it can authorize later.
-              </p>
-            </>
+            <div className="row" style={{ fontSize: 12 }}>
+              {d.trustLabels.map((l) => (
+                <TrustTag key={l} label={l} />
+              ))}
+              <span className="ink-2">Scanned input</span>
+            </div>
           ) : (
             <div className="stack" style={{ gap: 6 }}>
               {d.trustLabels.map((l) => (
@@ -137,7 +132,7 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
         <div className="stack" style={{ gap: 8 }}>
           <p className="label row" style={{ gap: 6 }}>
             <Lock size={12} aria-hidden="true" />
-            {approval ? (approval.status === "pending" ? "Arguments that will run" : "Arguments") : "Redacted excerpt"}
+            {approval ? "Arguments" : "Excerpt"}
           </p>
           {approval ? (
             <JsonBlock text={approval.redactedArguments} />
@@ -179,12 +174,9 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
 
         {approval && approval.status === "pending" && (
           <div className="paused-box">
-            <p style={{ fontWeight: 600, color: "var(--ochre)" }}>Paused. Nothing has run.</p>
-            <p className="ink-2" style={{ fontSize: 12 }}>
-              Approving runs this exact call once. You will be asked for your reviewer ID, and the sign-off is written to the ledger.
-            </p>
+            <p style={{ fontWeight: 600, color: "var(--ochre)" }}>Paused — awaiting sign-off.</p>
             {mode === "lost" && (
-              <p style={{ fontSize: 12, color: "var(--crimson)" }}>Approvals are paused while the proxy is disconnected.</p>
+              <p style={{ fontSize: 12, color: "var(--crimson)" }}>Paused while proxy is offline.</p>
             )}
             <div className="row">
               <button className="btn btn-approve" type="button" disabled={mode === "lost"} onClick={() => onDecide(approval, "approve")}>
@@ -210,7 +202,7 @@ export function Inspector({ decision: d, approval, policy, mode, now, onCollapse
 
       <p className="row muted" style={{ gap: 6, padding: "10px 16px", borderTop: "1px solid var(--line)", fontSize: 12, marginTop: "auto" }}>
         <span className="kbd">↑</span>
-        <span className="kbd">↓</span> next decision <span className="kbd">esc</span> collapse
+        <span className="kbd">↓</span> navigate · <span className="kbd">esc</span> close
       </p>
     </aside>
   );

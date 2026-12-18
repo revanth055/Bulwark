@@ -6,33 +6,19 @@ export function Limits() {
       <h2 id="limits-h">What Bulwark does not protect against</h2>
       <ul>
         <li>
-          <span>
-            <strong>Novel or paraphrased injections.</strong> Detection is rule-based, so wording it has not seen can get through. Use the
-            classifier plugin hook for a second layer.
-          </span>
+          <span><strong>Novel injections.</strong> Rule-based only; pair with a classifier plugin.</span>
         </li>
         <li>
-          <span>
-            <strong>Results beyond the eval corpus.</strong> 220 synthetic samples show the rules match their patterns, nothing more.
-          </span>
+          <span><strong>Eval scope.</strong> 220 synthetic samples test known patterns only.</span>
         </li>
         <li>
-          <span>
-            <strong>Compromised user or system prompts.</strong> Trust labels assume user and system spans come from authorized people. If an
-            attacker controls the session, label separation will not stop them.
-          </span>
+          <span><strong>Compromised prompts.</strong> Assumes user/system spans are trusted.</span>
         </li>
         <li>
-          <span>
-            <strong>Leaks through non-tool channels.</strong> If a chat UI renders untrusted Markdown images, you still need CSP and Markdown
-            sanitizing.
-          </span>
+          <span><strong>Non-tool leaks.</strong> Untrusted Markdown still needs CSP/sanitizing.</span>
         </li>
         <li>
-          <span>
-            <strong>Slow leaks across allowed read-only tools.</strong> Policy rules judge one call at a time. Rate limits and egress controls
-            are still needed.
-          </span>
+          <span><strong>Read-only drips.</strong> Calls are checked individually; add rate limits.</span>
         </li>
       </ul>
       <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>

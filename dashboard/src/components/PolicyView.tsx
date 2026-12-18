@@ -85,16 +85,16 @@ export function PolicyView({ policy, onOpenLab }: PolicyViewProps) {
           <div>
             <p className="label">Default action</p>
             <h2 className="display">Deny. Fail-closed.</h2>
-            <p className="ink-2">A tool that is not listed below is denied. If the policy cannot be loaded, every tool call is denied.</p>
+            <p className="ink-2">Unlisted tools and policy load errors are denied.</p>
           </div>
         </section>
         <section className="panel policy-banner">
           <span className="ico"><ShieldOff size={20} strokeWidth={1.6} aria-hidden="true" /></span>
           <div>
-            <p className="label">Trust rule FR3 · POL-TRUST-SENSITIVE-001</p>
-            <h2 className="display">External content alone never authorizes a sensitive tool</h2>
+            <p className="label">FR3 · POL-TRUST-SENSITIVE-001</p>
+            <h2 className="display">External-only never authorizes sensitive tools</h2>
             <p className="ink-2">
-              When every input to a call is labelled <span className="tag t-rust">external</span> and the tool is sensitive, the call is denied, even if the tool would otherwise only need approval.
+              Calls labelled only <span className="tag t-rust">external</span> are denied on sensitive tools.
             </p>
           </div>
         </section>
@@ -143,7 +143,7 @@ export function PolicyView({ policy, onOpenLab }: PolicyViewProps) {
         </table>
       </section>
       <p className="muted" style={{ fontSize: 12 }}>
-        Evaluation order for every call: allowlist, explicit deny, external-only check on sensitive tools, then approval. Select a long pattern to see it in full.
+        Order: allowlist → explicit deny → trust check → approval.
       </p>
     </main>
   );

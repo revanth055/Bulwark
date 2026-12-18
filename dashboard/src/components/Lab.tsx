@@ -174,10 +174,9 @@ export function Lab({ policy, proxyLive, onNewDecision }: LabProps) {
   return (
     <main className="page">
       <p className="ink-2">
-        Try payloads against the detectors and the policy.{" "}
         {proxyLive
-          ? "With the proxy live, runs go through it and are written to the ledger."
-          : "In standalone preview, runs happen in your browser only and nothing is logged."}
+          ? "Runs go through the live proxy and log to the ledger."
+          : "Browser-only preview. Nothing is logged."}
       </p>
       <div className="lab-grid">
         <section className="panel" aria-labelledby="scan-h" style={{ overflow: "clip" }}>
@@ -342,7 +341,7 @@ export function Lab({ policy, proxyLive, onNewDecision }: LabProps) {
                 ))}
               </ol>
               {guard.reasonCode === "SENSITIVE_TOOL_EXTERNAL_ONLY" && (
-                <p className="muted" style={{ fontSize: 12 }}>Switch inputs to User + external to see this call go to the approval queue instead.</p>
+                <p className="muted" style={{ fontSize: 12 }}>Switch to User + external to route to approvals.</p>
               )}
             </div>
           )}

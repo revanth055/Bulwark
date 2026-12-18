@@ -40,8 +40,7 @@ export function EvalReport() {
       <p className="notice sun" style={{ maxWidth: 880 }}>
         <Info size={16} aria-hidden="true" style={{ flex: "none", marginTop: 1 }} />
         <span>
-          These numbers come from a small synthetic corpus. They show that the rule-based detectors catch the patterns in it. Novel or
-          paraphrased injections can get past them. <a href="#limits">What Bulwark does not protect against</a>
+          Synthetic corpus — validates known patterns only. <a href="#limits">Limitations</a>
         </span>
       </p>
 
@@ -97,7 +96,7 @@ export function EvalReport() {
       <section className="panel" aria-labelledby="cat-h" style={{ overflow: "clip" }}>
         <div className="panel-head">
           <h2 id="cat-h">Detection by attack family</h2>
-          <p className="muted" style={{ fontSize: 12 }}>One dot per sample, so you can see how small each set is</p>
+          <p className="muted" style={{ fontSize: 12 }}>1 dot = 1 sample</p>
         </div>
         <table className="tbl" aria-label="Detection by attack family">
           <colgroup>

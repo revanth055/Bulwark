@@ -231,7 +231,7 @@ export function Ledger(props: LedgerProps) {
                 <ShieldCheck size={20} strokeWidth={1.6} aria-hidden="true" />
               </span>
               <h2>No decisions yet</h2>
-              <p>Every scan and tool call the proxy sees lands here as it happens. Send a payload from the Lab to see your first one.</p>
+              <p>Run a payload in the Lab to log your first decision.</p>
               <button className="btn btn-primary btn-sm" type="button" onClick={props.onOpenLab}>
                 Open Firewall Lab
               </button>
@@ -258,19 +258,18 @@ export function Ledger(props: LedgerProps) {
                 <>
                   <h2 className="group-head">
                     Needs review <span className="tag t-ochre tag-sm">{reviewRows.length}</span>
-                    <span className="muted" style={{ fontWeight: 400 }}>Tool calls paused until a reviewer signs off</span>
                   </h2>
                   <table className="tbl clickable" aria-label="Decisions needing review">
                     {colgroup}
                     <thead>
                       <tr>
                         <th scope="col"><span className="hide-sm">Priority</span></th>
-                        <th scope="col">Time UTC</th>
+                        <th scope="col">Time</th>
                         <th scope="col">Verdict</th>
                         {wide ? <th scope="col">Tool</th> : null}
-                        <th scope="col">{wide ? "Reason and rule" : "Tool and reason"}</th>
+                        <th scope="col">{wide ? "Reason" : "Tool / reason"}</th>
                         <th scope="col">Trust</th>
-                        {wide && <th scope="col">Waiting</th>}
+                        {wide && <th scope="col">Wait</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -286,7 +285,6 @@ export function Ledger(props: LedgerProps) {
                           <td>
                             {!wide && <div className="mono ellipsis" style={{ fontWeight: 600 }}>{d.tool}</div>}
                             <div className="mono ellipsis" style={{ fontWeight: wide ? 600 : 400, fontSize: wide ? 12 : 11 }}>{d.reasonCode}</div>
-                            <div className="mono ellipsis muted" style={{ fontSize: 11 }}>{d.ruleId}</div>
                           </td>
                           <td><TrustTags labels={d.trustLabels} /></td>
                           {wide && (
@@ -315,10 +313,10 @@ export function Ledger(props: LedgerProps) {
                       <thead>
                         <tr>
                           <th scope="col"><span className="hide-sm">Priority</span></th>
-                          <th scope="col">Time UTC</th>
+                          <th scope="col">Time</th>
                           <th scope="col">Verdict</th>
                           {wide ? <th scope="col">Tool</th> : null}
-                          <th scope="col">{wide ? "Reason and rule" : "Tool and reason"}</th>
+                          <th scope="col">{wide ? "Reason" : "Tool / reason"}</th>
                           <th scope="col">Trust</th>
                           {wide && <th scope="col">Excerpt</th>}
                         </tr>
@@ -353,13 +351,9 @@ export function Ledger(props: LedgerProps) {
                                 style={{ fontWeight: wide ? 600 : 400, fontSize: wide ? 12 : 11, color: d.verdict === "allow" ? "var(--ink-2)" : undefined }}
                               >
                                 {d.reasonCode}
-                              </div>
-                              <div className="mono ellipsis muted" style={{ fontSize: 11 }}>
-                                {d.ruleId}
                                 {nFind > 0 && (
-                                  <span style={{ color: "var(--crimson)" }}>
-                                    {" "}
-                                    · {topSev} · {nFind} {nFind === 1 ? "finding" : "findings"}
+                                  <span style={{ color: "var(--crimson)", fontWeight: 500 }}>
+                                    {" "}· {topSev} ({nFind})
                                   </span>
                                 )}
                               </div>
@@ -389,7 +383,7 @@ export function Ledger(props: LedgerProps) {
             <span className="row" style={{ gap: 6 }}><Meter level={2} decorative />stopped</span>
             <span className="row" style={{ gap: 6 }}><Meter level={1} decorative />passed</span>
             <span className="spacer" />
-            <span className="row" style={{ gap: 6 }}><Lock size={12} aria-hidden="true" />Content is redacted by default</span>
+            <span className="row" style={{ gap: 6 }}><Lock size={12} aria-hidden="true" />Redacted</span>
           </p>
         </section>
 

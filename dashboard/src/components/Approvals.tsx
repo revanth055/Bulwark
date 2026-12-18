@@ -17,9 +17,9 @@ interface ApprovalsProps {
 function provenanceText(a: ApprovalRecord): string {
   const hasAuth = a.trustLabels.some((l) => l !== "external");
   const hasExt = a.trustLabels.includes("external");
-  if (hasAuth && hasExt) return "A user instruction authorizes it. External content is in the context.";
-  if (hasAuth) return "Only user or system content fed this call.";
-  return "Only external content fed this call.";
+  if (hasAuth && hasExt) return "User-authorized · includes external context";
+  if (hasAuth) return "User / system only";
+  return "External only";
 }
 
 export function Approvals({ approvals, policy, mode, now, onDecide, onOpenLedger }: ApprovalsProps) {
@@ -31,8 +31,6 @@ export function Approvals({ approvals, policy, mode, now, onDecide, onOpenLedger
   return (
     <main className="page">
       <div className="row wrap">
-        <span className="tag t-ochre">{waiting.length} waiting</span>
-        <div className="spacer" />
         <div className="seg" role="group" aria-label="Show">
           <button type="button" aria-pressed={view === "waiting"} onClick={() => setView("waiting")}>
             Waiting <span className="mono muted">{waiting.length}</span>
@@ -45,20 +43,17 @@ export function Approvals({ approvals, policy, mode, now, onDecide, onOpenLedger
 
       {view === "waiting" && (
         <>
-          <p className="ink-2" style={{ maxWidth: 760 }}>
-            Each card is a tool call the agent is holding. Approving runs exactly these arguments once. Every sign-off asks for a reviewer ID and is written to the ledger.
-          </p>
           {lost && (
             <div className="notice rust" role="status">
               <Info size={16} color="var(--rust)" aria-hidden="true" style={{ flex: "none" }} />
-              Approvals are paused while the proxy is disconnected.
+              Approvals paused while proxy is offline.
             </div>
           )}
           {waiting.length === 0 && (
             <div className="panel empty">
               <span className="ico"><ShieldCheck size={20} strokeWidth={1.6} aria-hidden="true" /></span>
-              <h2>Nothing is waiting</h2>
-              <p>When a sensitive tool call needs a human, it pauses here until someone approves or rejects it.</p>
+              <h2>Nothing waiting</h2>
+              <p>Paused tool calls appear here for review.</p>
             </div>
           )}
           {waiting.map((a) => {
@@ -121,7 +116,7 @@ export function Approvals({ approvals, policy, mode, now, onDecide, onOpenLedger
           {resolved.length === 0 ? (
             <p className="row muted" style={{ gap: 8 }}>
               <Info size={15} aria-hidden="true" />
-              No approvals resolved yet in this session. Resolved calls show who signed off and when.
+              No resolved approvals yet.
             </p>
           ) : (
             <div className="panel" style={{ overflow: "clip" }}>

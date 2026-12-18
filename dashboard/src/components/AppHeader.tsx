@@ -115,11 +115,11 @@ export function AppHeader(props: AppHeaderProps) {
       {mode === "demo" && (
         <div role="status" className="banner sun">
           <Info size={18} strokeWidth={1.8} aria-hidden="true" />
-          <p style={{ fontWeight: 600 }}>Sample data. Not your agent.</p>
-          <p>The proxy is not running, so every decision and number here comes from the built-in mock store.</p>
+          <p style={{ fontWeight: 600 }}>Sample data</p>
+          <p>Proxy offline — showing mock store.</p>
           <div className="spacer" />
           <a className="btn btn-primary btn-sm" href={SETUP_URL} target="_blank" rel="noreferrer">
-            How to start the proxy
+            Setup guide
           </a>
         </div>
       )}
@@ -127,15 +127,13 @@ export function AppHeader(props: AppHeaderProps) {
         <div role="alert" className="banner lost">
           <CircleAlert size={18} strokeWidth={1.8} color="var(--crimson)" aria-hidden="true" />
           <p style={{ fontWeight: 600, color: "var(--crimson)" }}>
-            Lost the proxy{props.lostAt ? ` at ${props.lostAt.slice(11, 19)} UTC` : ""}
+            Proxy lost{props.lostAt ? ` · ${props.lostAt.slice(11, 19)} UTC` : ""}
           </p>
-          <p className="ink-2">
-            Showing the last decisions received. New ones will not appear and approvals are paused until it is back.
-          </p>
+          <p className="ink-2">Approvals paused. Showing last snapshot.</p>
           <div className="spacer" />
           <span className="mono ink-2">Retrying…</span>
           <button className="btn btn-subtle btn-sm" type="button" onClick={props.onRetry}>
-            Retry now
+            Retry
           </button>
         </div>
       )}
@@ -205,7 +203,7 @@ export function AppHeader(props: AppHeaderProps) {
       <p className="row" style={{ justifyContent: "flex-end", fontSize: 12 }}>
         <a href="#limits" className="row muted" style={{ gap: 5 }}>
           <Info size={13} strokeWidth={1.8} aria-hidden="true" />
-          What Bulwark does not protect against
+          What Bulwark doesn&apos;t cover
         </a>
       </p>
     </div>
