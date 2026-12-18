@@ -1,4 +1,4 @@
-import { Info, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { EVAL_REPORT_V1 } from "../data/mockData";
 
 const FAMILY: Record<string, { key: string; label: string }> = {
@@ -30,19 +30,17 @@ export function EvalReport() {
 
   return (
     <main className="page">
-      <div className="row wrap" style={{ gap: 6 }}>
-        <span className="tag">corpus {r.corpusVersion}</span>
-        <span className="tag">{r.total} samples</span>
-        <span className="tag">{malicious} malicious · {benign} benign</span>
-        <span className="tag t-ochre">synthetic</span>
-        <span className="tag">CC0-1.0</span>
+      <div className="meta-bar">
+        <span>Corpus {r.corpusVersion}</span>
+        <span className="meta-sep">·</span>
+        <span>{r.total} samples ({malicious} malicious, {benign} benign)</span>
+        <span className="meta-sep">·</span>
+        <span>Synthetic</span>
+        <span className="meta-sep">·</span>
+        <span>CC0-1.0</span>
+        <div className="spacer" />
+        <a href="#limits" className="muted" style={{ fontSize: 12 }}>Known patterns only · Limitations</a>
       </div>
-      <p className="notice sun" style={{ maxWidth: 880 }}>
-        <Info size={16} aria-hidden="true" style={{ flex: "none", marginTop: 1 }} />
-        <span>
-          Synthetic corpus — validates known patterns only. <a href="#limits">Limitations</a>
-        </span>
-      </p>
 
       <div className="eval-grid">
         <section className="panel panel-body" aria-labelledby="cm-h">

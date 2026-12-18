@@ -275,7 +275,7 @@ export function Ledger(props: LedgerProps) {
               {reviewRows.length > 0 && (
                 <>
                   <h2 className="group-head">
-                    Needs review <span className="tag t-ochre tag-sm">{reviewRows.length}</span>
+                    Needs review <span className="mono muted" style={{ fontWeight: 400 }}>{reviewRows.length}</span>
                   </h2>
                   <table className="tbl clickable" aria-label="Decisions needing review">
                     {colgroup}

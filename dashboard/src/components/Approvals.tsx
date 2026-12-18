@@ -65,7 +65,7 @@ export function Approvals({ approvals, policy, mode, now, onDecide, onOpenLedger
                   <h2 className="mono" style={{ fontSize: 20, fontWeight: 400 }}>{a.tool}</h2>
                   <div className="row wrap" style={{ gap: 6 }}>
                     <VerdictTag verdict="require_approval" />
-                    {sensitive && <span className="tag">sensitive</span>}
+                    {sensitive && <span className="muted" style={{ fontSize: 12 }}>· sensitive</span>}
                   </div>
                   <p className="row ink-2" style={{ fontSize: 12, gap: 6 }}>
                     <Clock size={14} aria-hidden="true" />

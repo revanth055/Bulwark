@@ -69,13 +69,15 @@ export function PolicyView({ policy, onOpenLab }: PolicyViewProps) {
 
   return (
     <main className="page">
-      <div className="row wrap">
-        <span className="tag">Policy v{policy.version}</span>
-        <span className="tag">{entries.length} tools listed</span>
-        <span className="tag">Validated at load time</span>
+      <div className="meta-bar">
+        <span>Policy v{policy.version}</span>
+        <span className="meta-sep">·</span>
+        <span>{entries.length} tools</span>
+        <span className="meta-sep">·</span>
+        <span>Validated at load</span>
         <div className="spacer" />
-        <button className="btn btn-subtle btn-sm" type="button" onClick={onOpenLab}>
-          Test a tool call in the Lab
+        <button className="btn btn-ghost btn-sm" type="button" onClick={onOpenLab}>
+          Test in Lab
         </button>
       </div>
 

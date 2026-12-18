@@ -424,6 +424,19 @@ select.input { appearance: auto; cursor: pointer; }
 }
 .bw .trust-item { vertical-align: middle; }
 
+/* Quiet inline metadata strip (replaces rows of bordered pills) */
+.meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 2px 2px 4px;
+}
+.meta-bar a:hover { color: var(--ink); text-decoration: none; }
+.meta-sep { opacity: 0.45; }
+
 /* Verdict & severity: flat icon/dot + text (Linear / Vercel style) */
 .status-item {
   display: inline-flex;
